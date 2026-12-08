@@ -13,10 +13,12 @@ body{margin:0;background:#11131b;color:#f5f5fa;font-family:-apple-system,BlinkMa
 header{text-align:center;margin-bottom:22px}
 h1{font-size:27px;margin:5px 0}
 .sub{color:#999eaf;font-size:13px}
-.wheel-wrap{position:relative;width:min(90vw,390px);margin:25px auto 18px}
-canvas{width:100%;height:auto;display:block}
-.pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);font-size:31px;color:#fff;text-shadow:0 2px 5px #000}
-.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;border-radius:50%;background:#191d2a;border:4px solid #fff;display:grid;place-items:center;font-size:28px;pointer-events:none}
+.wheel-wrap{position:relative;width:min(90vw,390px);margin:32px auto 24px;padding:3px;border-radius:50%;isolation:isolate}
+.wheel-wrap:before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(164,145,255,.55);box-shadow:0 0 18px rgba(111,83,255,.25),inset 0 0 16px rgba(93,117,255,.12);pointer-events:none}
+.wheel-wrap:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid #33364d;box-shadow:0 0 0 2px #11131b,0 0 24px rgba(115,91,255,.24);pointer-events:none}
+canvas{width:100%;height:auto;display:block;position:relative;z-index:1;border-radius:50%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+.pointer{position:absolute;z-index:3;top:-20px;left:50%;transform:translateX(-50%);font-size:34px;line-height:1;color:#c5b5ff;text-shadow:0 0 8px #9b7bff,0 3px 8px #000}
+.center{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#343752 0,#171a29 58%,#090b12 100%);border:5px solid #aaa0ff;box-shadow:0 0 0 5px rgba(10,12,22,.9),0 0 22px rgba(151,123,255,.65),inset 0 2px 8px rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;color:#e5ddff;text-shadow:0 0 12px #a88aff;pointer-events:none}
 .result{background:#202433;border:1px solid #303749;border-radius:17px;padding:17px;text-align:center;margin:15px 0}
 .small{font-size:11px;color:#a6aabd;letter-spacing:1px}
 #result{font-size:25px;font-weight:800;margin:8px 0}
@@ -214,18 +216,31 @@ async function saveCloudHistory(){
 function draw(){
  const cx=360,cy=360,r=350;
  ctx.clearRect(0,0,720,720);
+ // Глубокая графитовая основа вместо радужных секторов
+ const base=ctx.createRadialGradient(cx-80,cy-100,20,cx,cy,r);
+ base.addColorStop(0,"#30354b");base.addColorStop(.72,"#171b2a");base.addColorStop(1,"#090c14");
+ ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=base;ctx.fill();
  entries.forEach((e,i)=>{
   const a=angle+i*step-Math.PI/2;
-  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+step);ctx.closePath();
-  ctx.fillStyle=colors[Object.keys(groups).indexOf(e.category)%colors.length];
-  ctx.fill();ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1;ctx.stroke();
+  const accent=["#9a82ff","#65c8d8","#bd83d9"][Object.keys(groups).indexOf(e.category)%3];
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r-5,a,a+step);ctx.closePath();
+  ctx.fillStyle=i%2===0?"rgba(255,255,255,.035)":"rgba(5,8,18,.20)";
+  ctx.fill();ctx.strokeStyle="rgba(164,174,211,.25)";ctx.lineWidth=1.15;ctx.stroke();
+  // Тонкая цветная метка на внешнем крае каждого сектора
+  ctx.beginPath();ctx.arc(cx,cy,r-8,a+.008,a+step-.008);
+  ctx.strokeStyle=accent;ctx.globalAlpha=.72;ctx.lineWidth=2.2;ctx.stroke();ctx.globalAlpha=1;
   ctx.save();ctx.translate(cx,cy);ctx.rotate(a+step/2);
   ctx.textAlign="right";ctx.textBaseline="middle";
-  ctx.fillStyle="white";ctx.font="bold 11px Arial";
-  ctx.shadowColor="#333";ctx.shadowBlur=2;
+  ctx.fillStyle="#e9eaf4";ctx.font="bold 10px Arial";
+  ctx.shadowColor="#000";ctx.shadowBlur=4;
   const label=e.name.length>19?e.name.slice(0,18)+"…":e.name;
-  ctx.fillText(label,r-12,0);ctx.restore();
+  ctx.fillText(label,r-19,0);ctx.restore();
  });
+ // Внешний металлический обод и тонкая внутренняя окружность
+ ctx.beginPath();ctx.arc(cx,cy,r-2,0,Math.PI*2);
+ ctx.strokeStyle="#8583ad";ctx.globalAlpha=.8;ctx.lineWidth=5;ctx.stroke();ctx.globalAlpha=1;
+ ctx.beginPath();ctx.arc(cx,cy,75,0,Math.PI*2);
+ ctx.strokeStyle="rgba(177,165,255,.34)";ctx.lineWidth=2;ctx.stroke();
 }
 function isFavorite(e){
  return favorites.some(x=>x.name===e.name);
