@@ -285,7 +285,8 @@ function showTracks(genre){
  if(!picks.length){box.innerHTML='<div class="track-status">Для этого жанра подборка пока готовится.</div>';return;}
  box.innerHTML='<div class="track-status" style="margin-bottom:10px">3 композиции в жанре <strong>'+escapeTrack(genre.name)+'</strong></div>'+picks.map(track=>{
   const term=track.title+' '+track.artist;
-  const query=encodeURIComponent(term);\n  const spotifyQuery=encodeURIComponent('track:'+track.title+' artist:'+track.artist);
+  const query=encodeURIComponent(term);
+  const spotifyQuery=encodeURIComponent('track:'+track.title+' artist:'+track.artist);
   return '<div class="track"><div class="track-name">'+escapeTrack(track.title)+'</div><div class="track-artist">'+escapeTrack(track.artist)+'</div><div class="track-links">'+
    serviceLink('https://www.youtube.com/results?search_query='+query,'YouTube','youtube')+
    serviceLink('https://music.yandex.ru/search?text='+query,'Яндекс Музыка','yandex')+
