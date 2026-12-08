@@ -276,7 +276,7 @@ const genreRecommendations={"Альтернативный рок":[{"title":"Cre
 function serviceLink(url,platform,icon,extraClass=''){
  const safeUrl=escapeTrack(url);
  const openAction='';
- const iconContent=icon==='yandex'?'<img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Yandex_Music_icon_2023.svg" alt="">':({youtube:'▶',apple:'♪',spotify:'≋',soundcloud:'☁'}[icon]);
+ const iconContent=icon==='yandex'?'<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#202020"/><path d="M72 14 72 34 48 15 64 39 28 28 58 47 15 51 61 58 24 92 70 68 62 112 81 70 93 102 89 69 107 86 95 62 112 67 97 55 111 50 95 46 104 33 90 39 90 21 82 35Z" fill="#FFC629"/></svg>':({youtube:'▶',apple:'♪',spotify:'≋',soundcloud:'☁'}[icon]);
  return '<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"'+(extraClass?' class="'+extraClass+'"':'')+openAction+'><span class="service-icon service-icon-'+icon+'">'+iconContent+'</span><span>'+platform+'</span></a>';
 }
 function showTracks(genre){
@@ -287,12 +287,11 @@ function showTracks(genre){
  box.innerHTML='<div class="track-status" style="margin-bottom:10px">3 композиции в жанре <strong>'+escapeTrack(genre.name)+'</strong></div>'+picks.map(track=>{
   const term=track.title+' '+track.artist;
   const query=encodeURIComponent(term);
-  const spotifyQuery=encodeURIComponent('track:\"'+track.title+'\" artist:\"'+track.artist+'\"');
   return '<div class="track"><div class="track-name">'+escapeTrack(track.title)+'</div><div class="track-artist">'+escapeTrack(track.artist)+'</div><div class="track-links">'+
    serviceLink('https://www.youtube.com/results?search_query='+query,'YouTube','youtube')+
    serviceLink('https://music.yandex.ru/search?text='+query,'Яндекс Музыка','yandex')+
    serviceLink('https://music.apple.com/search?term='+query,'Apple Music','apple')+
-   serviceLink('https://open.spotify.com/search/'+spotifyQuery,'Spotify','spotify','spotify')+
+   serviceLink('https://open.spotify.com/search/'+query,'Spotify','spotify','spotify')+
    serviceLink('https://soundcloud.com/search?q='+query,'SoundCloud','soundcloud')+
   '</div></div>';
  }).join("");
