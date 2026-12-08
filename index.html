@@ -47,7 +47,7 @@ footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
 .track-name{font-weight:700;font-size:14px;line-height:1.4}
 .track-artist{font-size:12px;color:#a6aabd;margin-top:4px}
 .track-country{font-size:11px;color:#858ca2;margin-top:4px}
-.track-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.track-links a{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border-radius:9px;background:#30374a;border:1px solid #414a61;color:white;text-decoration:none;font-size:11px;font-weight:650}.track-links a:first-child{background:#7657e8;border-color:#7657e8}.service-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;border-radius:5px;font-size:14px;font-weight:900;line-height:1}.service-icon-youtube{background:#ff0033;color:white;border-radius:6px;font-size:12px}.service-icon-yandex{background:#171717;color:#ffd633;font-size:18px;border-radius:6px}.service-icon-apple{background:linear-gradient(135deg,#fa5c9b,#9b62e8);color:white;font-size:15px}.service-icon-spotify{background:#1ed760;color:#102016;border-radius:50%;font-size:17px}.service-icon-soundcloud{background:#ff7700;color:white;font-size:14px}.track-links a.spotify{background:#1b3328;border-color:#286b46}
+.track-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.track-links a{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border-radius:9px;background:#30374a;border:1px solid #414a61;color:white;text-decoration:none;font-size:11px;font-weight:650}.track-links a:first-child{background:#7657e8;border-color:#7657e8}.service-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;border-radius:5px;font-size:14px;font-weight:900;line-height:1}.service-icon-youtube{background:#ff0033;color:white;border-radius:6px;font-size:12px}.service-icon-yandex{background:#171717;color:#ffd633;font-size:0;border-radius:6px;overflow:hidden}.service-icon-yandex img{width:20px;height:20px;display:block}.service-icon-apple{background:linear-gradient(135deg,#fa5c9b,#9b62e8);color:white;font-size:15px}.service-icon-spotify{background:#1ed760;color:#102016;border-radius:50%;font-size:17px}.service-icon-soundcloud{background:#ff7700;color:white;font-size:14px}.track-links a.spotify{background:#1b3328;border-color:#286b46}
 .track-status{color:#a6aabd;font-size:13px;line-height:1.5}
 
 </style>
@@ -276,7 +276,7 @@ const genreRecommendations={"Альтернативный рок":[{"title":"Cre
 function serviceLink(url,platform,icon,extraClass=''){
  const safeUrl=escapeTrack(url);
  const openAction='';
- return '<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"'+(extraClass?' class="'+extraClass+'"':'')+openAction+'><span class="service-icon service-icon-'+icon+'">'+({youtube:'▶',yandex:'✳',apple:'♪',spotify:'≋',soundcloud:'☁'}[icon])+'</span><span>'+platform+'</span></a>';
+ const iconContent=icon==='yandex'?'<img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Yandex_Music_icon_2023.svg" alt="">':({youtube:'▶',apple:'♪',spotify:'≋',soundcloud:'☁'}[icon]);\n return '<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"'+(extraClass?' class="'+extraClass+'"':'')+openAction+'><span class="service-icon service-icon-'+icon+'">'+iconContent+'</span><span>'+platform+'</span></a>';
 }
 function showTracks(genre){
  const box=$("tracks");
@@ -286,7 +286,7 @@ function showTracks(genre){
  box.innerHTML='<div class="track-status" style="margin-bottom:10px">3 композиции в жанре <strong>'+escapeTrack(genre.name)+'</strong></div>'+picks.map(track=>{
   const term=track.title+' '+track.artist;
   const query=encodeURIComponent(term);
-  const spotifyQuery=encodeURIComponent('track:'+track.title+' artist:'+track.artist);
+  const spotifyQuery=encodeURIComponent('track:\"'+track.title+'\" artist:\"'+track.artist+'\"');
   return '<div class="track"><div class="track-name">'+escapeTrack(track.title)+'</div><div class="track-artist">'+escapeTrack(track.artist)+'</div><div class="track-links">'+
    serviceLink('https://www.youtube.com/results?search_query='+query,'YouTube','youtube')+
    serviceLink('https://music.yandex.ru/search?text='+query,'Яндекс Музыка','yandex')+
