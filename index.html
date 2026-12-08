@@ -164,9 +164,11 @@ function highlightPicker(position){
  const row=pickerTrack.children[position];
  if(row)row.classList.add("selected");
 }
+const englishNames={"Рок":"Rock","Поп-музыка":"Pop","Хип-хоп и рэп":"Hip-Hop & Rap","Электронная музыка":"Electronic Music","Метал":"Metal","Джаз":"Jazz","Блюз":"Blues","Кантри":"Country","Фолк и народная музыка":"Folk & Traditional","R&B и соул":"R&B & Soul","Регги":"Reggae","Панк":"Punk","Классическая музыка":"Classical Music","Латиноамериканская музыка":"Latin Music","Альтернативный рок":"Alternative Rock","Инди-рок":"Indie Rock","Гранж":"Grunge","Психоделический рок":"Psychedelic Rock","Прогрессивный рок":"Progressive Rock","Хард-рок":"Hard Rock","Софт-рок":"Soft Rock","Построк":"Post-Rock","Глэм-рок":"Glam Rock","Гаражный рок":"Garage Rock","Блюз-рок":"Blues Rock","Южный рок":"Southern Rock","Синти-поп":"Synth-pop","Дэнс-поп":"Dance-pop","Инди-поп":"Indie Pop","Электропоп":"Electropop","Поп-рок":"Pop Rock","Арт-поп":"Art Pop","Трэп":"Trap","Дрилл":"Drill","Бум-бэп":"Boom Bap","Джаз-рэп":"Jazz Rap","Гангста-рэп":"Gangsta Rap","Альтернативный хип-хоп":"Alternative Hip-Hop","Лоу-фай-хип-хоп":"Lo-fi Hip-Hop","Клауд-рэп":"Cloud Rap","Техно":"Techno","Хаус":"House","Транс":"Trance","Драм-н-бейс":"Drum & Bass","Дабстеп":"Dubstep","Хардстайл":"Hardstyle","Брейкбит":"Breakbeat","Электро":"Electro","Эмбиент":"Ambient","Трип-хоп":"Trip-Hop","Биг-бит":"Big Beat","Хэви-метал":"Heavy Metal","Трэш-метал":"Thrash Metal","Дэт-метал":"Death Metal","Блэк-метал":"Black Metal","Пауэр-метал":"Power Metal","Дум-метал":"Doom Metal","Прогрессив-метал":"Progressive Metal","Симфонический метал":"Symphonic Metal","Ню-метал":"Nu Metal","Металкор":"Metalcore","Дэткор":"Deathcore","Фолк-метал":"Folk Metal","Свинг":"Swing","Бибоп":"Bebop","Кул-джаз":"Cool Jazz","Фьюжн":"Jazz Fusion","Латин-джаз":"Latin Jazz","Диксиленд":"Dixieland","Смус-джаз":"Smooth Jazz","Авангардный джаз":"Avant-garde Jazz","Дельта-блюз":"Delta Blues","Чикагский блюз":"Chicago Blues","Техасский блюз":"Texas Blues","Электрический блюз":"Electric Blues","Пиано-блюз":"Piano Blues","Кантри-поп":"Country Pop","Блюграсс":"Bluegrass","Альт-кантри":"Alt-Country","Аутло-кантри":"Outlaw Country","Кантри-рок":"Country Rock","Традиционное кантри":"Traditional Country","Фолк-рок":"Folk Rock","Инди-фолк":"Indie Folk","Неофолк":"Neofolk","Селтик-фолк":"Celtic Folk","Американа":"Americana","Этно-фолк":"Ethno Folk","Традиционный фолк":"Traditional Folk","Современный R&B":"Contemporary R&B","Нео-соул":"Neo-Soul","Фанк":"Funk","Диско":"Disco","Ретро-соул":"Retro Soul","Госпел":"Gospel","Ска":"Ska","Рокстеди":"Rocksteady","Даб":"Dub","Дэнсхолл":"Dancehall","Реггетон":"Reggaeton","Рутс-регги":"Roots Reggae","Классический панк":"Classic Punk","Хардкор-панк":"Hardcore Punk","Поп-панк":"Pop Punk","Постпанк":"Post-Punk","Краст-панк":"Crust Punk","Ска-панк":"Ska Punk","Барокко":"Baroque","Классицизм":"Classical Period","Романтизм":"Romanticism","Импрессионизм":"Impressionism","Минимализм":"Minimalism","Авангардная классика":"Avant-garde Classical","Сальса":"Salsa","Бачата":"Bachata","Самба":"Samba","Босанова":"Bossa Nova","Меренге":"Merengue","Кумбия":"Cumbia","Танго":"Tango","Болеро":"Bolero","Афробит":"Afrobeat","Афробитс":"Afrobeats","Фадо":"Fado","Фламенко":"Flamenco","Региональная индийская музыка":"Regional Indian Music","Арабская музыка":"Arabic Music","Гамелан":"Gamelan","Клезмер":"Klezmer"};
+function displayName(value){return appLanguage==="en"?(englishNames[value]||value):value;}
 function buildPicker(){
  const rows=[];
- for(let copy=0;copy<7;copy++)entries.forEach(entry=>rows.push('<div class="picker-row"><strong>'+escapeTrack(entry.name)+'</strong><small>'+escapeTrack(entry.category)+'</small></div>'));
+ for(let copy=0;copy<7;copy++)entries.forEach(entry=>rows.push('<div class="picker-row"><strong>'+escapeTrack(displayName(entry.name))+'</strong><small>'+escapeTrack(displayName(entry.category))+'</small></div>'));
  pickerTrack.innerHTML=rows.join("");
  pickerTrack.style.transition="none";
  pickerTrack.style.transform="translate3d(0,"+pickerOffset(pickerPosition)+"px,0)";
@@ -309,14 +311,14 @@ window.musicRouletteFavorite=function(index,event){
 };
 function render(){
   renderGenreChoices();
-  $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecall(${i})">Слушать</button>${heartButton(e)}</span></div>`).join(""):"Пока нет результатов. Крути колесо!";
+  $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecall(${i})">${tr("listenBtn")}</button>${heartButton(e)}</span></div>`).join(""):tr("noHistory");
   $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Здесь будут твои любимые жанры.";
   $("all").innerHTML=entries.map((e,i)=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecallGenre(${i})">Слушать</button>${heartButton(e)}</span></div>`).join("");
 }
-window.musicRouletteRecall=function(index){const genre=history[Number(index)];if(!genre)return;last=genre;$("result").textContent=genre.name;$("category").textContent=genre.category;showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
+window.musicRouletteRecall=function(index){const genre=history[Number(index)];if(!genre)return;last=genre;$("result").textContent=displayName(genre.name);$("category").textContent=displayName(genre.category);showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
 window.musicRouletteRecallGenre=function(index){const genre=entries[Number(index)];if(!genre)return;last=genre;$("result").textContent=genre.name;$("category").textContent=genre.category;showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
 function updateFavoriteButton(){
- if(last)$("favorite").textContent=isFavorite(last)?"♥ В избранном":"♡ В избранное";
+ if(last)$("favorite").textContent=isFavorite(last)?"♥ "+(appLanguage==="en"?"In favorites":"В избранном"):(appLanguage==="en"?"♡ Add to favorites":"♡ В избранное");
 }
 async function saveCloudFavorites(){
  const names=favorites.map(e=>e.name);
@@ -364,7 +366,7 @@ function playlistMarkup(genre){
  const blocked=rouletteTrackKeys();
  const safePicks=picks.filter(t=>!blocked.has((t.title+"|"+t.artist).toLowerCase()));
  if(safePicks.length<20)return '<div class="track-status">Подборка ещё пополняется. Здесь появятся 20 отдельных треков.</div>';
- return '<h3 style="font-size:16px;margin:12px 0 10px">'+escapeTrack(genre.name)+' · 20 треков</h3>'+safePicks.slice(0,20).map(track=>{
+ return '<h3 style="font-size:16px;margin:12px 0 10px">'+escapeTrack(displayName(genre.name))+' · 20 треков</h3>'+safePicks.slice(0,20).map(track=>{
   const query=encodeURIComponent(track.title+" "+track.artist);
   return '<div class="track"><div class="track-name">'+escapeTrack(track.title)+'</div><div class="track-artist">'+escapeTrack(track.artist)+'</div><div class="track-links">'+
    serviceLink('https://www.youtube.com/results?search_query='+query,'YouTube','youtube')+
@@ -419,7 +421,7 @@ function renderGenreChoices(){
  box.innerHTML=matches.map(e=>{
   const index=entries.indexOf(e),selected=chosenPlaylistGenre?.name===e.name;
   return '<div style="margin:6px 0;padding:9px 10px;border:1px solid '+(selected?'#7185bd':'#343d52')+';border-radius:12px;background:'+(selected?'#20283a':'#171c29')+'">'+
-   '<button type="button" class="secondary" style="width:100%;display:flex;justify-content:space-between;text-align:left;padding:5px 2px" onclick="window.musicRouletteChoosePlaylist('+index+')"><span>'+escapeTrack(e.name)+'</span><small style="color:#a6aabd">'+escapeTrack(e.category)+'</small></button>'+
+   '<button type="button" class="secondary" style="width:100%;display:flex;justify-content:space-between;text-align:left;padding:5px 2px" onclick="window.musicRouletteChoosePlaylist('+index+')"><span>'+escapeTrack(displayName(e.name))+'</span><small style="color:#a6aabd">'+escapeTrack(displayName(e.category))+'</small></button>'+
    (selected?playlistMarkup(e):'')+'</div>';
  }).join("")||'<div class="track-status">Ничего не найдено.</div>';
 }
@@ -435,7 +437,7 @@ function showTracks(genre){
  const box=$("tracks");
  if(!box||!genre)return;
  const picks=genreRecommendations[genre.name]||[];
- if(!picks.length){box.innerHTML='<div class="track-status">Для этого жанра подборка пока готовится.</div>';return;}
+ if(!picks.length){box.innerHTML='<div class="track-status">'+tr("notReady")+'</div>';return;}
  box.innerHTML='<div class="track-status" style="margin-bottom:10px">3 композиции в жанре <strong>'+escapeTrack(genre.name)+'</strong></div>'+picks.map(track=>{
   const term=track.title+' '+track.artist;
   const query=encodeURIComponent(term);
@@ -496,8 +498,8 @@ function spin(){
   history.unshift(last);history=history.slice(0,100);
   if($("noRepeat").checked)used.push(target);
   saveCloudHistory();
-  $("result").textContent=last.name;
-  $("category").textContent=last.category;
+  $("result").textContent=displayName(last.name);
+  $("category").textContent=displayName(last.category);
   updateFavoriteButton();
   render();
   showTracks(last);
