@@ -232,12 +232,20 @@ function isFavorite(e){
 }
 function heartButton(e){
  const active=isFavorite(e);
- return `<button class="heart-btn ${active?"active":""}" data-fav-toggle="${entries.indexOf(e)}" aria-label="${active?"Убрать из избранного":"Добавить в избранное"}">${active?"♥":"♡"}</button>`;
+ return `<button type="button" class="heart-btn ${active?"active":""}" data-fav-toggle="${entries.indexOf(e)}" aria-label="${active?"Убрать из избранного":"Добавить в избранное"}">${active?"♥":"♡"}</button>`;
 }
 function render(){
  $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Пока нет результатов. Крути колесо!";
  $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Здесь будут твои любимые жанры.";
  $("all").innerHTML=entries.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join("");
+ document.querySelectorAll("[data-fav-toggle]").forEach(button=>{
+  button.onclick=event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   const index=Number(button.dataset.favToggle);
+   if(Number.isInteger(index)&&entries[index])toggleFavorite(entries[index]);
+  };
+ });
 }
 function updateFavoriteButton(){
  if(last)$("favorite").textContent=isFavorite(last)?"♥ В избранном":"♡ В избранное";
@@ -365,10 +373,6 @@ document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
  btn.classList.add("active");
  ["history","favorites","all"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
-});
-document.addEventListener("click",e=>{
- const f=e.target.closest("[data-fav-toggle]");
- if(f){toggleFavorite(entries[Number(f.dataset.favToggle)]);}
 });
 draw();render();
 loadCloudHistory();
