@@ -205,6 +205,7 @@ function applyLanguage(){
  $("byGenre").querySelector("h3").textContent=tr("listenByGenre");
  $("genreSearch").placeholder=tr("search");
  document.querySelector("footer").textContent=tr("footer");
+ setCloudStatus(cloudStatusKey);
  try{localStorage.setItem(LANGUAGE_KEY,appLanguage);}catch(e){}
 }
 function chooseLanguage(lang){
@@ -223,9 +224,12 @@ try{const savedLanguage=localStorage.getItem(LANGUAGE_KEY);if(savedLanguage==="r
 const HISTORY_KEY="music_roulette_history_v2";
 const FAVORITES_KEY="music_roulette_favorites_v1";
 let historyLoaded=false;
-function setCloudStatus(message,color="#a6aabd"){
+let cloudStatusKey="cloudConnecting",cloudStatusColor="#a6aabd";
+function setCloudStatus(key,color){
+ cloudStatusKey=key;
+ if(color)cloudStatusColor=color;
  const el=$("cloudStatus");
- if(el){el.textContent=message;el.style.color=color;}
+ if(el){el.textContent=tr(cloudStatusKey);el.style.color=cloudStatusColor;}
 }
 function cloudGet(key){
  return new Promise((resolve,reject)=>{
@@ -244,7 +248,7 @@ function cloudSet(key,value){
  });
 }
 async function loadCloudHistory(){
- setCloudStatus(tr("cloudConnecting"));
+ setCloudStatus("cloudConnecting");
  try{
   const saved=await cloudGet(HISTORY_KEY);
   const savedFavorites=await cloudGet(FAVORITES_KEY);
@@ -262,7 +266,7 @@ async function loadCloudHistory(){
   historyLoaded=true;
   render();
   updateFavoriteButton();
-  setCloudStatus(tr("cloudConnected"),"#8bd5a5");
+  setCloudStatus("cloudConnected","#8bd5a5");
  }catch(error){
   console.warn("Ошибка Telegram CloudStorage:",error);
   try{
@@ -283,7 +287,7 @@ async function loadCloudHistory(){
   historyLoaded=true;
   render();
   updateFavoriteButton();
-  setCloudStatus(tr("cloudUnavailable"),"#f0bd70");
+  setCloudStatus("cloudUnavailable","#f0bd70");
  }
 }
 async function saveCloudHistory(){
@@ -293,7 +297,7 @@ async function saveCloudHistory(){
  if(!historyLoaded)return;
  try{
   await cloudSet(HISTORY_KEY,value);
-  setCloudStatus(tr("cloudSaved"),"#8bd5a5");
+  setCloudStatus("cloudSaved","#8bd5a5");
  }catch(error){
   console.warn("Не удалось сохранить историю в Telegram:",error);
   setCloudStatus(tr("cloudUnavailable"),"#f0bd70");
@@ -325,7 +329,7 @@ function render(){
 window.musicRouletteRecall=function(index){const genre=history[Number(index)];if(!genre)return;last=genre;$("result").textContent=displayName(genre.name);$("category").textContent=displayName(genre.category);showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
 window.musicRouletteRecallGenre=function(index){const genre=entries[Number(index)];if(!genre)return;last=genre;$("result").textContent=displayName(genre.name);$("category").textContent=displayName(genre.category);showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
 function updateFavoriteButton(){
- if(last)$("favorite").textContent=isFavorite(last)?"♥ "+tr("inFavorites"):(appLanguage==="en"?"♡ Add to favorites":"♡ В избранное");
+ if(last)$("favorite").textContent=isFavorite(last)?"♥ "+tr("inFavorites"):("♡ "+tr("addFavorite"));
 }
 async function saveCloudFavorites(){
  const names=favorites.map(e=>e.name);
@@ -334,7 +338,7 @@ async function saveCloudFavorites(){
  if(!historyLoaded)return;
  try{
   await cloudSet(FAVORITES_KEY,value);
-  setCloudStatus(tr("cloudHistorySaved"),"#8bd5a5");
+  setCloudStatus("cloudHistorySaved","#8bd5a5");
  }catch(error){
   console.warn("Не удалось сохранить избранное в Telegram:",error);
   setCloudStatus(tr("cloudUnavailable"),"#f0bd70");
