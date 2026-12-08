@@ -13,12 +13,20 @@ body{margin:0;background:#11131b;color:#f5f5fa;font-family:-apple-system,BlinkMa
 header{text-align:center;margin-bottom:22px}
 h1{font-size:27px;margin:5px 0}
 .sub{color:#999eaf;font-size:13px}
-.wheel-wrap{position:relative;width:min(90vw,390px);margin:32px auto 24px;padding:3px;border-radius:50%;isolation:isolate}
-.wheel-wrap:before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(164,145,255,.55);box-shadow:0 0 18px rgba(111,83,255,.25),inset 0 0 16px rgba(93,117,255,.12);pointer-events:none}
-.wheel-wrap:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid #33364d;box-shadow:0 0 0 2px #11131b,0 0 24px rgba(115,91,255,.24);pointer-events:none}
-canvas{width:100%;height:auto;display:block;position:relative;z-index:1;border-radius:50%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
-.pointer{position:absolute;z-index:3;top:-20px;left:50%;transform:translateX(-50%);font-size:34px;line-height:1;color:#c5b5ff;text-shadow:0 0 8px #9b7bff,0 3px 8px #000}
-.center{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#343752 0,#171a29 58%,#090b12 100%);border:5px solid #aaa0ff;box-shadow:0 0 0 5px rgba(10,12,22,.9),0 0 22px rgba(151,123,255,.65),inset 0 2px 8px rgba(255,255,255,.18);display:grid;place-items:center;font-size:30px;color:#e5ddff;text-shadow:0 0 12px #a88aff;pointer-events:none}
+.wheel-wrap{width:min(90vw,390px);margin:28px auto 22px}
+.picker-caption{text-align:center;color:#8f95ad;font-size:10px;font-weight:800;letter-spacing:2.4px;margin-bottom:13px}
+.picker-shell{position:relative;height:270px;overflow:hidden;border-radius:22px;background:linear-gradient(145deg,#1d2232,#111521);border:1px solid #363d55;box-shadow:0 15px 35px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);perspective:700px}
+.picker-window{height:100%;overflow:hidden;position:relative}
+.picker-track{position:absolute;top:0;left:0;width:100%;will-change:transform;transition:transform 4.8s cubic-bezier(.08,.72,.08,1)}
+.picker-row{height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 14px;color:#747b91;opacity:.5;transform:scale(.88);transition:opacity .2s,color .2s}
+.picker-row strong{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.picker-row small{font-size:10px;margin-top:3px;color:#777f98}
+.picker-selection{position:absolute;left:10px;right:10px;top:108px;height:54px;border-top:1px solid rgba(174,157,255,.65);border-bottom:1px solid rgba(174,157,255,.65);border-radius:10px;background:linear-gradient(90deg,rgba(142,116,255,.08),rgba(142,116,255,.16),rgba(142,116,255,.08));box-shadow:0 0 18px rgba(133,105,255,.1);pointer-events:none}
+.picker-fade{position:absolute;left:0;right:0;height:82px;z-index:2;pointer-events:none}
+.picker-fade-top{top:0;background:linear-gradient(#171b29,rgba(23,27,41,0))}
+.picker-fade-bottom{bottom:0;background:linear-gradient(0deg,#171b29,rgba(23,27,41,0))}
+.picker-hint{text-align:center;color:#777f95;font-size:11px;margin-top:12px;letter-spacing:.2px}
+.picker-shell.spinning .picker-selection{background:linear-gradient(90deg,rgba(142,116,255,.1),rgba(142,116,255,.23),rgba(142,116,255,.1));box-shadow:0 0 22px rgba(133,105,255,.2)}
 .result{background:#202433;border:1px solid #303749;border-radius:17px;padding:17px;text-align:center;margin:15px 0}
 .small{font-size:11px;color:#a6aabd;letter-spacing:1px}
 #result{font-size:25px;font-weight:800;margin:8px 0}
@@ -62,9 +70,16 @@ footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
 </header>
 
 <div class="wheel-wrap">
- <div class="pointer">▼</div>
- <canvas id="wheel" width="720" height="720"></canvas>
- <div class="center">♫</div>
+ <div class="picker-caption">ВЫБЕРИ СВОЁ ЗВУЧАНИЕ</div>
+ <div class="picker-shell">
+  <div class="picker-window" id="pickerWindow">
+   <div class="picker-track" id="pickerTrack"></div>
+  </div>
+  <div class="picker-selection"></div>
+  <div class="picker-fade picker-fade-top"></div>
+  <div class="picker-fade picker-fade-bottom"></div>
+ </div>
+ <div class="picker-hint">Прокрути список и открой новый жанр</div>
 </div>
 
 <div class="result">
@@ -124,10 +139,20 @@ const groups={
 
 const entries=Object.entries(groups).flatMap(([category,genres])=>genres.map(name=>({name,category})));
 const colors=["#e45c65","#dc874b","#d5b14d","#79a66b","#459c9a","#5688bd","#7964b3","#b45d91"];
-const canvas=document.getElementById("wheel");
-const ctx=canvas.getContext("2d");
-const n=entries.length,step=2*Math.PI/n;
-let angle=0,spinning=false,last=null;
+const n=entries.length;
+const pickerTrack=document.getElementById("pickerTrack");
+const pickerWindow=document.getElementById("pickerWindow");
+const ROW_HEIGHT=54;
+let pickerPosition=2*n,spinning=false,last=null;
+function pickerOffset(position){return -((position-2)*ROW_HEIGHT);}
+function buildPicker(){
+ const rows=[];
+ for(let copy=0;copy<7;copy++)entries.forEach(entry=>rows.push('<div class="picker-row"><strong>'+escapeTrack(entry.name)+'</strong><small>'+escapeTrack(entry.category)+'</small></div>'));
+ pickerTrack.innerHTML=rows.join("");
+ pickerTrack.style.transition="none";
+ pickerTrack.style.transform="translate3d(0,"+pickerOffset(pickerPosition)+"px,0)";
+ requestAnimationFrame(()=>{pickerTrack.style.transition="transform 4.8s cubic-bezier(.08,.72,.08,1)";});
+}
 let history=[],favorites=[],used=[];
 const $=id=>document.getElementById(id);
 const tg=window.Telegram?.WebApp;
@@ -213,35 +238,7 @@ async function saveCloudHistory(){
  }
 }
 
-function draw(){
- const cx=360,cy=360,r=350;
- ctx.clearRect(0,0,720,720);
- // Глубокая графитовая основа вместо радужных секторов
- const base=ctx.createRadialGradient(cx-80,cy-100,20,cx,cy,r);
- base.addColorStop(0,"#30354b");base.addColorStop(.72,"#171b2a");base.addColorStop(1,"#090c14");
- ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=base;ctx.fill();
- entries.forEach((e,i)=>{
-  const a=angle+i*step-Math.PI/2;
-  const accent=["#9a82ff","#65c8d8","#bd83d9"][Object.keys(groups).indexOf(e.category)%3];
-  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r-5,a,a+step);ctx.closePath();
-  ctx.fillStyle=i%2===0?"rgba(255,255,255,.035)":"rgba(5,8,18,.20)";
-  ctx.fill();ctx.strokeStyle="rgba(164,174,211,.25)";ctx.lineWidth=1.15;ctx.stroke();
-  // Тонкая цветная метка на внешнем крае каждого сектора
-  ctx.beginPath();ctx.arc(cx,cy,r-8,a+.008,a+step-.008);
-  ctx.strokeStyle=accent;ctx.globalAlpha=.72;ctx.lineWidth=2.2;ctx.stroke();ctx.globalAlpha=1;
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(a+step/2);
-  ctx.textAlign="right";ctx.textBaseline="middle";
-  ctx.fillStyle="#e9eaf4";ctx.font="bold 10px Arial";
-  ctx.shadowColor="#000";ctx.shadowBlur=4;
-  const label=e.name.length>19?e.name.slice(0,18)+"…":e.name;
-  ctx.fillText(label,r-19,0);ctx.restore();
- });
- // Внешний металлический обод и тонкая внутренняя окружность
- ctx.beginPath();ctx.arc(cx,cy,r-2,0,Math.PI*2);
- ctx.strokeStyle="#8583ad";ctx.globalAlpha=.8;ctx.lineWidth=5;ctx.stroke();ctx.globalAlpha=1;
- ctx.beginPath();ctx.arc(cx,cy,75,0,Math.PI*2);
- ctx.strokeStyle="rgba(177,165,255,.34)";ctx.lineWidth=2;ctx.stroke();
-}
+
 function isFavorite(e){
  return favorites.some(x=>x.name===e.name);
 }
@@ -330,26 +327,45 @@ function spin(){
   if(!available.length){used=[];available=entries.map((e,i)=>i);alert("Все жанры пройдены! Начинаем новый круг.");}
  }
  const target=available[Math.floor(Math.random()*available.length)];
- const desired=-target*step-step/2;
- const extra=(5+Math.random()*4)*Math.PI*2;
- const end=angle+extra+((desired-angle-extra)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
- const start=angle,begin=performance.now(),duration=4800;
- spinning=true;$("spin").disabled=true;$("spin").textContent="ВРАЩАЕТСЯ…";
- function frame(now){
-  const t=Math.min(1,(now-begin)/duration),ease=1-Math.pow(1-t,5);
-  angle=start+(end-start)*ease;draw();
-  if(t<1){requestAnimationFrame(frame);return;}
-  angle=end;draw();spinning=false;$("spin").disabled=false;$("spin").textContent="🎲 КРУТИТЬ РУЛЕТКУ";
-  last=entries[target];history.unshift(last);history=history.slice(0,100);
+ const loops=1+Math.floor(Math.random()*2);
+ const destination=(3+loops)*n+target;
+ spinning=true;
+ $("spin").disabled=true;
+ $("spin").textContent="ПРОКРУЧИВАЕМ…";
+ pickerWindow.classList.add("spinning");
+ pickerTrack.style.transition="transform 4.8s cubic-bezier(.08,.72,.08,1)";
+ pickerTrack.style.transform="translate3d(0,"+pickerOffset(destination)+"px,0)";
+ const tick=setInterval(()=>{
+  if(!spinning)return;
+  if(tg&&tg.HapticFeedback){
+   try{
+    if(tg.HapticFeedback.selectionChanged)tg.HapticFeedback.selectionChanged();
+    else if(tg.HapticFeedback.impactOccurred)tg.HapticFeedback.impactOccurred("soft");
+   }catch(error){}
+  }
+ },115);
+ pickerTrack.addEventListener("transitionend",function finish(){
+  pickerTrack.removeEventListener("transitionend",finish);
+  clearInterval(tick);
+  pickerPosition=2*n+target;
+  pickerTrack.style.transition="none";
+  pickerTrack.style.transform="translate3d(0,"+pickerOffset(pickerPosition)+"px,0)";
+  requestAnimationFrame(()=>{pickerTrack.style.transition="transform 4.8s cubic-bezier(.08,.72,.08,1)";});
+  spinning=false;
+  pickerWindow.classList.remove("spinning");
+  $("spin").disabled=false;
+  $("spin").textContent="🎲 КРУТИТЬ РУЛЕТКУ";
+  last=entries[target];
+  history.unshift(last);history=history.slice(0,100);
   if($("noRepeat").checked)used.push(target);
   saveCloudHistory();
-  $("result").textContent=last.name;$("category").textContent=last.category;
+  $("result").textContent=last.name;
+  $("category").textContent=last.category;
   updateFavoriteButton();
   render();
   showTracks(last);
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
- }
- requestAnimationFrame(frame);
+ },{once:true});
 }
 $("spin").onclick=spin;
 $("again").onclick=spin;
@@ -359,7 +375,7 @@ document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
  btn.classList.add("active");
  ["history","favorites","all"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
 });
-draw();render();
+buildPicker();render();
 loadCloudHistory();
 </script>
 </body>
