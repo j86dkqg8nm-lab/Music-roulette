@@ -39,7 +39,7 @@ button:disabled{opacity:.5}
 .primary{width:100%;background:linear-gradient(120deg,#7657e8,#b24b9e);font-size:17px;padding:17px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
 .secondary{background:#242a39;border:1px solid #343c50}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:22px 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:22px 0 12px}
 .tab{background:#202433;color:#b8bed0;padding:11px 5px;font-size:12px}
 .tab.active{background:#5745a7;color:white}
 .panel{background:#202433;border-radius:14px;padding:14px;margin-top:10px}
@@ -112,12 +112,14 @@ footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
  <button class="tab active" data-tab="history">История</button>
  <button class="tab" data-tab="favorites">Избранное</button>
  <button class="tab" data-tab="all">Все жанры</button>
+ <button class="tab" data-tab="byGenre">По жанру</button>
 </div>
 
 <div id="cloudStatus" style="font-size:11px;text-align:center;color:#a6aabd;margin:8px 0">Подключаем историю Telegram…</div>
 <div id="history" class="panel"></div>
 <div id="favorites" class="panel hidden"></div>
 <div id="all" class="panel hidden"></div>
+<div id="byGenre" class="panel hidden"><h3 style="margin:2px 0 12px;font-size:16px">🎧 Слушать по жанру</h3><input id="genreSearch" type="search" placeholder="Найти жанр…" style="width:100%;height:44px;padding:0 12px;border:1px solid #414a61;border-radius:10px;background:#171c29;color:#fff;font-size:15px;box-sizing:border-box"><div id="genreChoices" style="margin-top:10px"></div><div id="genrePlaylist" style="margin-top:14px"><div class="track-status">Выбери жанр, чтобы открыть подборку из 20 треков.</div></div></div>
 
 <footer>123 музыкальных направления · Music Roulette</footer>
 
@@ -264,6 +266,7 @@ window.musicRouletteFavorite=function(index,event){
   if(entry)toggleFavorite(entry);
 };
 function render(){
+  renderGenreChoices();
   $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecall(${i})">Слушать</button>${heartButton(e)}</span></div>`).join(""):"Пока нет результатов. Крути колесо!";
   $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Здесь будут твои любимые жанры.";
   $("all").innerHTML=entries.map((e,i)=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecallGenre(${i})">Слушать</button>${heartButton(e)}</span></div>`).join("");
@@ -306,6 +309,46 @@ function serviceLink(url,platform,icon,extraClass=''){
  }[icon]||({youtube:'▶',apple:'♪'}[icon]);
  return '<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"'+(extraClass?' class="'+extraClass+'"':'')+openAction+'><span class="service-icon service-icon-'+icon+'">'+iconContent+'</span><span>'+platform+'</span></a>';
 }
+// Отдельный каталог для режима «Слушать по жанру». Он не использует треки рулетки.
+const genrePlaylists={};
+let chosenPlaylistGenre=null;
+function rouletteTrackKeys(){
+ const keys=new Set();
+ Object.values(genreRecommendations).forEach(list=>(list||[]).forEach(t=>keys.add((t.title+"|"+t.artist).toLowerCase())));
+ return keys;
+}
+function renderGenreChoices(){
+ const box=$("genreChoices");
+ if(!box)return;
+ const q=($("genreSearch")?.value||"").trim().toLowerCase();
+ const matches=entries.filter(e=>(e.name+" "+e.category).toLowerCase().includes(q));
+ box.innerHTML=matches.map(e=>'<button type="button" class="secondary" style="width:100%;display:flex;justify-content:space-between;text-align:left;margin:5px 0;padding:11px 12px" onclick="window.musicRouletteChoosePlaylist('+entries.indexOf(e)+')"><span>'+escapeTrack(e.name)+'</span><small style="color:#a6aabd">'+escapeTrack(e.category)+'</small></button>').join("")||'<div class="track-status">Ничего не найдено.</div>';
+}
+window.musicRouletteChoosePlaylist=function(index){
+ const genre=entries[Number(index)];
+ if(!genre)return;
+ chosenPlaylistGenre=genre;
+ const box=$("genrePlaylist");
+ const picks=genrePlaylists[genre.name]||[];
+ const blocked=rouletteTrackKeys();
+ const safePicks=picks.filter(t=>!blocked.has((t.title+"|"+t.artist).toLowerCase()));
+ if(safePicks.length<20){
+  box.innerHTML='<div class="track-status"><strong>'+escapeTrack(genre.name)+'</strong><br>Подборка ещё пополняется. Здесь появятся 20 отдельных треков, без единого совпадения с песнями из рулетки.</div>';
+  return;
+ }
+ box.innerHTML='<h3 style="font-size:16px;margin:0 0 10px">'+escapeTrack(genre.name)+' · 20 треков</h3>'+safePicks.slice(0,20).map(track=>{
+  const query=encodeURIComponent(track.title+" "+track.artist);
+  return '<div class="track"><div class="track-name">'+escapeTrack(track.title)+'</div><div class="track-artist">'+escapeTrack(track.artist)+'</div><div class="track-links">'+
+   serviceLink('https://www.youtube.com/results?search_query='+query,'YouTube','youtube')+
+   serviceLink('https://music.yandex.ru/search?text='+query,'Я.Музыка','yandex')+
+   serviceLink('https://music.apple.com/search?term='+query,'Apple Music','apple')+
+   serviceLink('https://open.spotify.com/search/results/'+query,'Spotify','spotify')+
+   serviceLink('https://soundcloud.com/search?q='+query,'SoundCloud','soundcloud')+
+  '</div></div>';
+ }).join("");
+};
+$("genreSearch")?.addEventListener("input",renderGenreChoices);
+
 function showTracks(genre){
  const box=$("tracks");
  if(!box||!genre)return;
@@ -385,9 +428,9 @@ $("favorite").onclick=()=>{if(last)toggleFavorite(last);};
 document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
  btn.classList.add("active");
- ["history","favorites","all"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
+ ["history","favorites","all","byGenre"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
 });
-buildPicker();render();
+buildPicker();render();renderGenreChoices();
 loadCloudHistory();
 </script>
 </body>
