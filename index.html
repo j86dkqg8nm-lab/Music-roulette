@@ -243,10 +243,11 @@ window.musicRouletteFavorite=function(index,event){
   if(entry)toggleFavorite(entry);
 };
 function render(){
-  $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Пока нет результатов. Крути колесо!";
+  $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecall(${i})">Слушать</button>${heartButton(e)}</span></div>`).join(""):"Пока нет результатов. Крути колесо!";
   $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Здесь будут твои любимые жанры.";
   $("all").innerHTML=entries.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join("");
 }
+window.musicRouletteRecall=function(index){const genre=history[Number(index)];if(!genre)return;last=genre;$("result").textContent=genre.name;$("category").textContent=genre.category;showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
 function updateFavoriteButton(){
  if(last)$("favorite").textContent=isFavorite(last)?"♥ В избранном":"♡ В избранное";
 }
