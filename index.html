@@ -108,8 +108,8 @@ footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
 
 <button class="primary" id="spin">🎲 КРУТИТЬ РУЛЕТКУ</button>
 <div class="actions">
- <button class="secondary" id="again">↻ Ещё раз</button>
- <button class="secondary" id="favorite">♡ В избранное</button>
+ <button class="secondary" id="share">↗ Поделиться</button>
+ <button class="secondary" id="support">✉ Техподдержка</button>
 </div>
 
 <div class="toggle">
@@ -185,8 +185,8 @@ if(tg){tg.ready();tg.expand();}
 const LANGUAGE_KEY="music_roulette_language_v1";
 let appLanguage="ru";
 const translations={
- en:{subtitle:"Discover new music",language:"⚙️ Language: English",languageTitle:"Choose your language",languagePrompt:"You can change it later in Settings",pickerCaption:"CHOOSE YOUR SOUND",pickerHint:"Scroll the list and discover a new genre",yourGenre:"YOUR MUSIC GENRE",spinHint:"Tap the button and spin the wheel",listen:"🎧 What to listen to",chooseGenre:"Choose a music genre first",spin:"🎲 SPIN THE ROULETTE",again:"↻ Spin again",favorite:"♡ Add to favorites",noRepeat:"Do not repeat drawn genres",history:"History",favorites:"Favorites",all:"All genres",byGenre:"By genre",listenByGenre:"🎧 Listen by genre",search:"Find a genre…",footer:"123 music genres · Music Roulette",noHistory:"No results yet. Spin the wheel!",noFavorites:"Your favorite genres will appear here.",listenBtn:"Listen",removeFavorite:"Remove from favorites",addFavorite:"Add to favorites",cloudConnecting:"Connecting Telegram history…",cloudConnected:"History and favorites connected to Telegram.",inFavorites:"In favorites",cloudSaved:"Saved to Telegram ✓",cloudHistorySaved:"History and favorites saved to Telegram ✓",cloudConnecting:"Connecting Telegram history…",cloudUnavailable:"Cloud saving unavailable. Data is saved only on this device.",nothingFound:"Nothing found.",playlistMore:"The playlist is being prepared. 20 tracks will appear here.",notReady:"A playlist for this genre is being prepared.",spinWait:"Please wait: history is still loading…",spinning:"SPINNING…",allPassed:"All genres completed! Starting a new round."},
- ru:{subtitle:"Открой для себя новую музыку",language:"⚙️ Язык: Русский",languageTitle:"Выбери язык",languagePrompt:"Язык можно будет изменить в настройках",pickerCaption:"ВЫБЕРИ СВОЁ ЗВУЧАНИЕ",pickerHint:"Прокрути список и открой новый жанр",yourGenre:"ТВОЙ МУЗЫКАЛЬНЫЙ ЖАНР",spinHint:"Нажми на кнопку и крути колесо",listen:"🎧 Что послушать",chooseGenre:"Сначала выбери музыкальный жанр",spin:"🎲 КРУТИТЬ РУЛЕТКУ",again:"↻ Ещё раз",favorite:"♡ В избранное",noRepeat:"Не повторять выпавшие жанры",history:"История",favorites:"Избранное",all:"Все жанры",byGenre:"По жанру",listenByGenre:"🎧 Слушать по жанру",search:"Найти жанр…",footer:"123 музыкальных направления · Music Roulette",noHistory:"Пока нет результатов. Крути колесо!",noFavorites:"Здесь будут твои любимые жанры.",listenBtn:"Слушать",removeFavorite:"Убрать из избранного",addFavorite:"Добавить в избранное",cloudConnecting:"Подключаем историю Telegram…",cloudConnected:"История и избранное подключены к Telegram.",inFavorites:"В избранном",cloudSaved:"Сохранено в Telegram ✓",cloudHistorySaved:"История и избранное сохранены в Telegram ✓",cloudConnecting:"Подключаем историю Telegram…",cloudUnavailable:"Облачное сохранение недоступно. Данные сохраняются только на этом устройстве.",nothingFound:"Ничего не найдено.",playlistMore:"Подборка готовится. Здесь появятся 20 треков.",notReady:"Для этого жанра подборка пока готовится.",spinWait:"Подожди: история ещё загружается…",spinning:"ПРОКРУЧИВАЕМ…",allPassed:"Все жанры пройдены! Начинаем новый круг."}
+ en:{subtitle:"Discover new music",language:"⚙️ Language: English",languageTitle:"Choose your language",languagePrompt:"You can change it later in Settings",pickerCaption:"CHOOSE YOUR SOUND",pickerHint:"Scroll the list and discover a new genre",yourGenre:"YOUR MUSIC GENRE",spinHint:"Tap the button and spin the wheel",listen:"🎧 What to listen to",chooseGenre:"Choose a music genre first",spin:"🎲 SPIN THE ROULETTE",again:"↻ Spin again",favorite:"♡ Add to favorites",share:"↗ Share",support:"✉ Support",shareChooseGenre:"Spin the roulette first to share a genre.",noRepeat:"Do not repeat drawn genres",history:"History",favorites:"Favorites",all:"All genres",byGenre:"By genre",listenByGenre:"🎧 Listen by genre",search:"Find a genre…",footer:"123 music genres · Music Roulette",noHistory:"No results yet. Spin the wheel!",noFavorites:"Your favorite genres will appear here.",listenBtn:"Listen",removeFavorite:"Remove from favorites",addFavorite:"Add to favorites",cloudConnecting:"Connecting Telegram history…",cloudConnected:"History and favorites connected to Telegram.",inFavorites:"In favorites",cloudSaved:"Saved to Telegram ✓",cloudHistorySaved:"History and favorites saved to Telegram ✓",cloudConnecting:"Connecting Telegram history…",cloudUnavailable:"Cloud saving unavailable. Data is saved only on this device.",nothingFound:"Nothing found.",playlistMore:"The playlist is being prepared. 20 tracks will appear here.",notReady:"A playlist for this genre is being prepared.",spinWait:"Please wait: history is still loading…",spinning:"SPINNING…",allPassed:"All genres completed! Starting a new round."},
+ ru:{subtitle:"Открой для себя новую музыку",language:"⚙️ Язык: Русский",languageTitle:"Выбери язык",languagePrompt:"Язык можно будет изменить в настройках",pickerCaption:"ВЫБЕРИ СВОЁ ЗВУЧАНИЕ",pickerHint:"Прокрути список и открой новый жанр",yourGenre:"ТВОЙ МУЗЫКАЛЬНЫЙ ЖАНР",spinHint:"Нажми на кнопку и крути колесо",listen:"🎧 Что послушать",chooseGenre:"Сначала выбери музыкальный жанр",spin:"🎲 КРУТИТЬ РУЛЕТКУ",again:"↻ Ещё раз",favorite:"♡ В избранное",share:"↗ Поделиться",support:"✉ Техподдержка",shareChooseGenre:"Сначала крути рулетку, чтобы поделиться жанром.",noRepeat:"Не повторять выпавшие жанры",history:"История",favorites:"Избранное",all:"Все жанры",byGenre:"По жанру",listenByGenre:"🎧 Слушать по жанру",search:"Найти жанр…",footer:"123 музыкальных направления · Music Roulette",noHistory:"Пока нет результатов. Крути колесо!",noFavorites:"Здесь будут твои любимые жанры.",listenBtn:"Слушать",removeFavorite:"Убрать из избранного",addFavorite:"Добавить в избранное",cloudConnecting:"Подключаем историю Telegram…",cloudConnected:"История и избранное подключены к Telegram.",inFavorites:"В избранном",cloudSaved:"Сохранено в Telegram ✓",cloudHistorySaved:"История и избранное сохранены в Telegram ✓",cloudConnecting:"Подключаем историю Telegram…",cloudUnavailable:"Облачное сохранение недоступно. Данные сохраняются только на этом устройстве.",nothingFound:"Ничего не найдено.",playlistMore:"Подборка готовится. Здесь появятся 20 треков.",notReady:"Для этого жанра подборка пока готовится.",spinWait:"Подожди: история ещё загружается…",spinning:"ПРОКРУЧИВАЕМ…",allPassed:"Все жанры пройдены! Начинаем новый круг."}
 };
 function tr(key){return translations[appLanguage]?.[key]||translations.ru[key]||key;}
 function applyLanguage(){
@@ -201,7 +201,7 @@ function applyLanguage(){
  if(!$("result").textContent||$("result").textContent==="?") $("category").textContent=tr("spinHint");
  document.querySelector(".recommendations h2").textContent=tr("listen");
  if(!$("tracks").children.length) $("tracks").textContent=tr("chooseGenre");
- $("spin").textContent=tr("spin");$("again").textContent=tr("again");
+ $("spin").textContent=tr("spin");$("share").textContent=tr("share");$("support").textContent=tr("support");
  $("noRepeat").previousElementSibling.textContent=tr("noRepeat");
  const tabLabels={history:"history",favorites:"favorites",all:"all",byGenre:"byGenre"};
  document.querySelectorAll(".tab").forEach(b=>b.textContent=tr(tabLabels[b.dataset.tab]));
@@ -532,8 +532,20 @@ function spin(){
  },{once:true});
 }
 $("spin").onclick=spin;
-$("again").onclick=spin;
-$("favorite").onclick=()=>{if(last)toggleFavorite(last);};
+$("share").onclick=async()=>{
+ if(!last){alert(tr("shareChooseGenre"));return;}
+ const textToShare=(appLanguage==="en"?"My music genre is ":"Мой музыкальный жанр — ")+displayName(last.name)+"! 🎵";
+ const appUrl="https://j86dkqg8nm-lab.github.io/Music-roulette/";
+ const shareUrl="https://t.me/share/url?url="+encodeURIComponent(appUrl)+"&text="+encodeURIComponent(textToShare);
+ if(tg&&tg.openTelegramLink)tg.openTelegramLink(shareUrl);
+ else if(navigator.share){try{await navigator.share({title:"Music Roulette",text:textToShare,url:appUrl});}catch(error){}}
+ else window.open(shareUrl,"_blank");
+};
+$("support").onclick=()=>{
+ const supportUrl="https://t.me/musichelpmepls?direct";
+ if(tg&&tg.openTelegramLink)tg.openTelegramLink(supportUrl);
+ else window.open(supportUrl,"_blank");
+};
 document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
  btn.classList.add("active");
