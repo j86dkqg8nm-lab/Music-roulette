@@ -434,7 +434,7 @@ function renderGenreChoices(){
  const matches=entries.filter(e=>genreMatchesSearch(e,q));
  box.innerHTML=matches.map(e=>{
   const index=entries.indexOf(e),selected=chosenPlaylistGenre?.name===e.name;
-  return '<div style="margin:6px 0;padding:9px 10px;border:1px solid '+(selected?'#7185bd':'#343d52')+';border-radius:12px;background:'+(selected?'#20283a':'#171c29')+'">'+
+  return '<div id="playlist-genre-'+index+'" style="margin:6px 0;padding:9px 10px;border:1px solid '+(selected?'#7185bd':'#343d52')+';border-radius:12px;background:'+(selected?'#20283a':'#171c29')+'">'+
    '<button type="button" class="secondary" style="width:100%;display:flex;justify-content:space-between;text-align:left;padding:5px 2px" onclick="window.musicRouletteChoosePlaylist('+index+')"><span>'+escapeTrack(displayName(e.name))+'</span><small style="color:#a6aabd">'+escapeTrack(displayName(e.category))+'</small></button>'+
    (selected?playlistMarkup(e):'')+'</div>';
  }).join("")||'<div class="track-status">'+tr("nothingFound")+'</div>';
@@ -443,12 +443,12 @@ window.musicRouletteOpenPlaylist=function(index){
  const genre=entries[Number(index)];
  if(!genre)return;
  chosenPlaylistGenre=genre;
- $("genreSearch").value="";
+ $("genreSearch").value=genre.name;
  const tab=document.querySelector('.tab[data-tab="byGenre"]');
  if(tab)tab.click();
  renderGenreChoices();
- const box=$("byGenre");
- if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});
+ const target=$("playlist-genre-"+Number(index));
+ if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
  if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();
 };
 window.musicRouletteChoosePlaylist=function(index){
