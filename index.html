@@ -552,8 +552,8 @@ function spin(){
   $("result").textContent=displayName(last.name);
   $("category").textContent=displayName(last.category);
   updateFavoriteButton();
-  render();
   showTracks(last);
+  render();
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
  },{once:true});
 }
