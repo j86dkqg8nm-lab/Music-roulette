@@ -276,7 +276,11 @@ const genreRecommendations={"Альтернативный рок":[{"title":"Cre
 function serviceLink(url,platform,icon,extraClass=''){
  const safeUrl=escapeTrack(url);
  const openAction='';
- const iconContent=icon==='yandex'?'<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#202020"/><path d="M72 14 72 34 48 15 64 39 28 28 58 47 15 51 61 58 24 92 70 68 62 112 81 70 93 102 89 69 107 86 95 62 112 67 97 55 111 50 95 46 104 33 90 39 90 21 82 35Z" fill="#FFC629"/></svg>':({youtube:'▶',apple:'♪',spotify:'≋',soundcloud:'☁'}[icon]);
+ const iconContent={
+  yandex:'<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#202020"/><path d="M72 13 80 37 96 20 91 45 116 36 99 57 126 62 99 70 119 89 91 82 99 111 78 88 65 124 59 87 36 112 49 78 12 96 43 66 8 53 48 54 28 29 59 45 55 10 72 42Z" fill="#FFC629"/></svg>',
+  spotify:'<svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="64" fill="#1ED760"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M27 45c28-9 58-5 79 8" stroke-width="10"/><path d="M31 65c23-7 47-4 67 7" stroke-width="9"/><path d="M36 84c18-5 35-3 50 5" stroke-width="8"/></g></svg>',
+  soundcloud:'<svg viewBox="0 0 128 128" aria-hidden="true"><g fill="#fff"><rect x="12" y="59" width="9" height="30" rx="4.5"/><rect x="27" y="49" width="9" height="40" rx="4.5"/><rect x="42" y="55" width="9" height="34" rx="4.5"/><rect x="57" y="39" width="9" height="50" rx="4.5"/><rect x="72" y="28" width="9" height="61" rx="4.5"/><rect x="87" y="34" width="9" height="55" rx="4.5"/><path d="M103 89V37c5-14 17-22 31-20 17 2 28 17 27 33 13-1 24 9 24 22 0 10-8 18-18 18H103Z" transform="translate(-37 0) scale(.8 1)"/></g></svg>'
+ }[icon]||({youtube:'▶',apple:'♪'}[icon]);
  return '<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"'+(extraClass?' class="'+extraClass+'"':'')+openAction+'><span class="service-icon service-icon-'+icon+'">'+iconContent+'</span><span>'+platform+'</span></a>';
 }
 function showTracks(genre){
@@ -289,9 +293,9 @@ function showTracks(genre){
   const query=encodeURIComponent(term);
   return '<div class="track"><div class="track-name">'+escapeTrack(track.title)+'</div><div class="track-artist">'+escapeTrack(track.artist)+'</div><div class="track-links">'+
    serviceLink('https://www.youtube.com/results?search_query='+query,'YouTube','youtube')+
-   serviceLink('https://music.yandex.ru/search?text='+query,'Яндекс Музыка','yandex')+
+   serviceLink('https://music.yandex.ru/search?text='+query,'Я.Музыка','yandex')+
    serviceLink('https://music.apple.com/search?term='+query,'Apple Music','apple')+
-   serviceLink('https://open.spotify.com/search/'+query,'Spotify','spotify','spotify')+
+   serviceLink('spotify:search:'+query,'Spotify','spotify','spotify')+
    serviceLink('https://soundcloud.com/search?q='+query,'SoundCloud','soundcloud')+
   '</div></div>';
  }).join("");
