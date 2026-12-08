@@ -18,9 +18,12 @@ h1{font-size:27px;margin:5px 0}
 .picker-shell{position:relative;height:270px;overflow:hidden;border-radius:22px;background:linear-gradient(145deg,#1d2232,#111521);border:1px solid #363d55;box-shadow:0 15px 35px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);perspective:700px}
 .picker-window{height:100%;overflow:hidden;position:relative}
 .picker-track{position:absolute;top:0;left:0;width:100%;will-change:transform;transition:transform 4.8s cubic-bezier(.08,.72,.08,1)}
-.picker-row{height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 14px;color:#747b91;opacity:.5;transform:scale(.88);transition:opacity .2s,color .2s}
+.picker-row{height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 14px;color:#747b91;opacity:.5;transform:scale(.88);transition:opacity .25s,color .25s,transform .25s,text-shadow .25s}
 .picker-row strong{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.picker-row small{font-size:10px;margin-top:3px;color:#777f98}
+.picker-row small{font-size:10px;margin-top:3px;color:#777f98;transition:color .25s}
+.picker-row.selected{color:#fff;opacity:1;transform:scale(1);text-shadow:0 0 9px rgba(190,174,255,.75),0 0 20px rgba(142,116,255,.55)}
+.picker-row.selected strong{font-size:17px;font-weight:850}
+.picker-row.selected small{color:#c9baff;font-weight:700}
 .picker-selection{position:absolute;left:10px;right:10px;top:108px;height:54px;border-top:1px solid rgba(174,157,255,.65);border-bottom:1px solid rgba(174,157,255,.65);border-radius:10px;background:linear-gradient(90deg,rgba(142,116,255,.08),rgba(142,116,255,.16),rgba(142,116,255,.08));box-shadow:0 0 18px rgba(133,105,255,.1);pointer-events:none}
 .picker-fade{position:absolute;left:0;right:0;height:82px;z-index:2;pointer-events:none}
 .picker-fade-top{top:0;background:linear-gradient(#171b29,rgba(23,27,41,0))}
@@ -145,12 +148,18 @@ const pickerWindow=document.getElementById("pickerWindow");
 const ROW_HEIGHT=54;
 let pickerPosition=2*n,spinning=false,last=null;
 function pickerOffset(position){return -((position-2)*ROW_HEIGHT);}
+function highlightPicker(position){
+ pickerTrack.querySelectorAll(".picker-row.selected").forEach(row=>row.classList.remove("selected"));
+ const row=pickerTrack.children[position];
+ if(row)row.classList.add("selected");
+}
 function buildPicker(){
  const rows=[];
  for(let copy=0;copy<7;copy++)entries.forEach(entry=>rows.push('<div class="picker-row"><strong>'+escapeTrack(entry.name)+'</strong><small>'+escapeTrack(entry.category)+'</small></div>'));
  pickerTrack.innerHTML=rows.join("");
  pickerTrack.style.transition="none";
  pickerTrack.style.transform="translate3d(0,"+pickerOffset(pickerPosition)+"px,0)";
+ void pickerTrack.offsetHeight;
  requestAnimationFrame(()=>{pickerTrack.style.transition="transform 4.8s cubic-bezier(.08,.72,.08,1)";});
 }
 let history=[],favorites=[],used=[];
@@ -344,12 +353,15 @@ function spin(){
    }catch(error){}
   }
  },115);
- pickerTrack.addEventListener("transitionend",function finish(){
+ pickerTrack.addEventListener("transitionend",function finish(event){
+  if(event.propertyName!=="transform")return;
   pickerTrack.removeEventListener("transitionend",finish);
   clearInterval(tick);
   pickerPosition=2*n+target;
   pickerTrack.style.transition="none";
   pickerTrack.style.transform="translate3d(0,"+pickerOffset(pickerPosition)+"px,0)";
+  void pickerTrack.offsetHeight;
+  highlightPicker(pickerPosition);
   requestAnimationFrame(()=>{pickerTrack.style.transition="transform 4.8s cubic-bezier(.08,.72,.08,1)";});
   spinning=false;
   pickerWindow.classList.remove("spinning");
