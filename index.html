@@ -546,7 +546,7 @@ $("share").onclick=()=>{
  if(!last){alert(tr("shareChooseGenre"));return;}
  const genreIndex=entries.findIndex(e=>e.name===last.name);
  if(genreIndex<0)return;
- const textToShare=(appLanguage==="en"?"Try this music genre: ":"Попробуй этот музыкальный жанр: ")+displayName(last.name)+"! 🎵";
+ const textToShare=appLanguage==="en"?("Today I’m listening to "+displayName(last.name)+"! 🎸\nKnow this genre? Explore 20 tracks here 👇"):("Сегодня у меня на повторе — "+displayName(last.name)+"! 🎸\nА ты знаком с этим жанром? Загляни в подборку из 20 треков 👇");
  const miniAppUrl="https://t.me/MusicRoulette_bot?startapp=genre_"+genreIndex;
  const shareUrl="https://t.me/share/url?url="+encodeURIComponent(miniAppUrl)+"&text="+encodeURIComponent(textToShare);
  if(tg&&tg.openTelegramLink)tg.openTelegramLink(shareUrl);
