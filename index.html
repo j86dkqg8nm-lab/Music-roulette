@@ -34,7 +34,7 @@ button:disabled{opacity:.5}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #34394a;font-size:13px}
 .item:last-child{border:0}
 .item button{padding:7px 10px;background:#30374a;font-size:12px}
-.item button.heart-btn{min-width:38px;padding:7px 9px;font-size:20px;line-height:1;color:#c5cada;background:#30374a}
+.item button.heart-btn{-webkit-appearance:none;appearance:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:38px;padding:7px 9px;font-size:20px;line-height:1;color:#c5cada;background:#30374a}
 .item button.heart-btn.active{color:#ff5b83;background:#49283a}
 .toggle{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#d7d9e3;margin:15px 0}
 input{accent-color:#9271ed;width:19px;height:19px}
@@ -231,21 +231,21 @@ function isFavorite(e){
  return favorites.some(x=>x.name===e.name);
 }
 function heartButton(e){
- const active=isFavorite(e);
- return `<button type="button" class="heart-btn ${active?"active":""}" data-fav-toggle="${entries.indexOf(e)}" aria-label="${active?"Убрать из избранного":"Добавить в избранное"}">${active?"♥":"♡"}</button>`;
+  const active=isFavorite(e),index=entries.indexOf(e);
+  return `<button type="button" class="heart-btn ${active?"active":""}" data-fav-toggle="${index}" onclick="window.musicRouletteFavorite(${index},event)" ontouchend="window.musicRouletteFavorite(${index},event)" aria-label="${active?"Убрать из избранного":"Добавить в избранное"}">${active?"♥":"♡"}</button>`;
 }
+window.musicRouletteFavorite=function(index,event){
+  if(event){event.preventDefault();event.stopPropagation();}
+  const now=Date.now();
+  if(window.__mrLastFavoriteTap&&now-window.__mrLastFavoriteTap<450)return;
+  window.__mrLastFavoriteTap=now;
+  const entry=entries[Number(index)];
+  if(entry)toggleFavorite(entry);
+};
 function render(){
- $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Пока нет результатов. Крути колесо!";
- $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Здесь будут твои любимые жанры.";
- $("all").innerHTML=entries.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join("");
- document.querySelectorAll("[data-fav-toggle]").forEach(button=>{
-  button.onclick=event=>{
-   event.preventDefault();
-   event.stopPropagation();
-   const index=Number(button.dataset.favToggle);
-   if(Number.isInteger(index)&&entries[index])toggleFavorite(entries[index]);
-  };
- });
+  $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Пока нет результатов. Крути колесо!";
+  $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Здесь будут твои любимые жанры.";
+  $("all").innerHTML=entries.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join("");
 }
 function updateFavoriteButton(){
  if(last)$("favorite").textContent=isFavorite(last)?"♥ В избранном":"♡ В избранное";
