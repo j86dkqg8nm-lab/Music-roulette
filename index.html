@@ -34,6 +34,8 @@ button:disabled{opacity:.5}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #34394a;font-size:13px}
 .item:last-child{border:0}
 .item button{padding:7px 10px;background:#30374a;font-size:12px}
+.item button.heart-btn{min-width:38px;padding:7px 9px;font-size:20px;line-height:1;color:#c5cada;background:#30374a}
+.item button.heart-btn.active{color:#ff5b83;background:#49283a}
 .toggle{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#d7d9e3;margin:15px 0}
 input{accent-color:#9271ed;width:19px;height:19px}
 footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
@@ -130,6 +132,7 @@ const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
 const HISTORY_KEY="music_roulette_history_v2";
+const FAVORITES_KEY="music_roulette_favorites_v1";
 let historyLoaded=false;
 function setCloudStatus(message,color="#a6aabd"){
  const el=$("cloudStatus");
@@ -155,6 +158,7 @@ async function loadCloudHistory(){
  setCloudStatus("Подключаем историю Telegram…");
  try{
   const saved=await cloudGet(HISTORY_KEY);
+  const savedFavorites=await cloudGet(FAVORITES_KEY);
   if(saved){
    const names=JSON.parse(saved);
    if(Array.isArray(names)){
@@ -162,9 +166,14 @@ async function loadCloudHistory(){
     used=[...new Set(history.map(e=>entries.indexOf(e)))];
    }
   }
+  if(savedFavorites){
+   const names=JSON.parse(savedFavorites);
+   if(Array.isArray(names))favorites=names.map(name=>entries.find(e=>e.name===name)).filter(Boolean);
+  }
   historyLoaded=true;
   render();
-  setCloudStatus("История подключена к Telegram и будет синхронизироваться между устройствами.","#8bd5a5");
+  updateFavoriteButton();
+  setCloudStatus("История и избранное подключены к Telegram.","#8bd5a5");
  }catch(error){
   console.warn("Ошибка Telegram CloudStorage:",error);
   try{
@@ -176,10 +185,16 @@ async function loadCloudHistory(){
      used=[...new Set(history.map(e=>entries.indexOf(e)))];
     }
    }
+   const localFavorites=localStorage.getItem(FAVORITES_KEY);
+   if(localFavorites){
+    const names=JSON.parse(localFavorites);
+    if(Array.isArray(names))favorites=names.map(name=>entries.find(e=>e.name===name)).filter(Boolean);
+   }
   }catch(localError){console.warn("Ошибка локальной истории:",localError);}
   historyLoaded=true;
   render();
-  setCloudStatus("Облачное сохранение недоступно: "+(error?.message||"ошибка Telegram")+". История пока сохраняется только на этом устройстве.","#f0bd70");
+  updateFavoriteButton();
+  setCloudStatus("Облачное сохранение недоступно: "+(error?.message||"ошибка Telegram")+". Данные пока сохраняются только на этом устройстве.","#f0bd70");
  }
 }
 async function saveCloudHistory(){
@@ -212,14 +227,41 @@ function draw(){
   ctx.fillText(label,r-12,0);ctx.restore();
  });
 }
-function render(){
- $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span><button data-fav="${entries.indexOf(e)}">♡</button></div>`).join(""):"Пока нет результатов. Крути колесо!";
- $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span><button data-remove="${entries.indexOf(e)}">Удалить</button></div>`).join(""):"Здесь будут твои любимые жанры.";
- $("all").innerHTML=entries.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span><button data-fav="${entries.indexOf(e)}">♡</button></div>`).join("");
+function isFavorite(e){
+ return favorites.some(x=>x.name===e.name);
 }
-function addFavorite(e){
- if(e&&!favorites.some(x=>x.name===e.name))favorites.push(e);
+function heartButton(e){
+ const active=isFavorite(e);
+ return `<button class="heart-btn ${active?"active":""}" data-fav-toggle="${entries.indexOf(e)}" aria-label="${active?"Убрать из избранного":"Добавить в избранное"}">${active?"♥":"♡"}</button>`;
+}
+function render(){
+ $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Пока нет результатов. Крути колесо!";
+ $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join(""):"Здесь будут твои любимые жанры.";
+ $("all").innerHTML=entries.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span>${heartButton(e)}</div>`).join("");
+}
+function updateFavoriteButton(){
+ if(last)$("favorite").textContent=isFavorite(last)?"♥ В избранном":"♡ В избранное";
+}
+async function saveCloudFavorites(){
+ const names=favorites.map(e=>e.name);
+ const value=JSON.stringify(names);
+ try{localStorage.setItem(FAVORITES_KEY,value);}catch(error){}
+ if(!historyLoaded)return;
+ try{
+  await cloudSet(FAVORITES_KEY,value);
+  setCloudStatus("История и избранное сохранены в Telegram ✓","#8bd5a5");
+ }catch(error){
+  console.warn("Не удалось сохранить избранное в Telegram:",error);
+  setCloudStatus("Избранное не удалось сохранить в облако: "+(error?.message||"ошибка Telegram")+". Локальная копия сохранена.","#f0bd70");
+ }
+}
+function toggleFavorite(e){
+ if(!e)return;
+ if(isFavorite(e))favorites=favorites.filter(x=>x.name!==e.name);
+ else favorites.push(e);
  render();
+ updateFavoriteButton();
+ saveCloudFavorites();
 }
 
 const recommendations={
@@ -309,7 +351,7 @@ function spin(){
   if($("noRepeat").checked)used.push(target);
   saveCloudHistory();
   $("result").textContent=last.name;$("category").textContent=last.category;
-  $("favorite").textContent=favorites.some(x=>x.name===last.name)?"♥ В избранном":"♡ В избранное";
+  updateFavoriteButton();
   render();
   showTracks(last);
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
@@ -318,16 +360,15 @@ function spin(){
 }
 $("spin").onclick=spin;
 $("again").onclick=spin;
-$("favorite").onclick=()=>{if(last){addFavorite(last);$("favorite").textContent="♥ В избранном";}};
+$("favorite").onclick=()=>{if(last)toggleFavorite(last);};
 document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
  btn.classList.add("active");
  ["history","favorites","all"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
 });
 document.addEventListener("click",e=>{
- const f=e.target.dataset.fav,r=e.target.dataset.remove;
- if(f!==undefined)addFavorite(entries[Number(f)]);
- if(r!==undefined){favorites=favorites.filter(x=>x.name!==entries[Number(r)].name);render();}
+ const f=e.target.closest("[data-fav-toggle]");
+ if(f){toggleFavorite(entries[Number(f.dataset.favToggle)]);}
 });
 draw();render();
 loadCloudHistory();
