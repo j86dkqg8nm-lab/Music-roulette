@@ -203,13 +203,12 @@ function applyLanguage(){
  $("byGenre").querySelector("h3").textContent=tr("listenByGenre");
  $("genreSearch").placeholder=tr("search");
  document.querySelector("footer").textContent=tr("footer");
- $("languageOverlay").classList.add("language-hidden");
  try{localStorage.setItem(LANGUAGE_KEY,appLanguage);}catch(e){}
 }
-function chooseLanguage(lang){appLanguage=lang==="en"?"en":"ru";applyLanguage();render();renderGenreChoices();updateFavoriteButton();}
+function chooseLanguage(lang){appLanguage=lang==="en"?"en":"ru";applyLanguage();$("languageOverlay").classList.add("language-hidden");render();renderGenreChoices();updateFavoriteButton();}
 $("languageSettings").addEventListener("click",()=>$("languageOverlay").classList.remove("language-hidden"));
 document.querySelectorAll("[data-language]").forEach(b=>b.addEventListener("click",()=>chooseLanguage(b.dataset.language)));
-try{const savedLanguage=localStorage.getItem(LANGUAGE_KEY);if(savedLanguage==="ru"||savedLanguage==="en")appLanguage=savedLanguage;else $("languageOverlay").classList.remove("language-hidden");}catch(e){$("languageOverlay").classList.remove("language-hidden");}
+try{const savedLanguage=localStorage.getItem(LANGUAGE_KEY);if(savedLanguage==="ru"||savedLanguage==="en"){appLanguage=savedLanguage;$("languageOverlay").classList.add("language-hidden");}else $("languageOverlay").classList.remove("language-hidden");}catch(e){$("languageOverlay").classList.remove("language-hidden");}
 
 
 const HISTORY_KEY="music_roulette_history_v2";
