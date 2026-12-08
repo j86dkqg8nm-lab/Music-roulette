@@ -92,6 +92,7 @@ footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
  <button class="tab" data-tab="all">Все жанры</button>
 </div>
 
+<div id="cloudStatus" style="font-size:11px;text-align:center;color:#a6aabd;margin:8px 0">Подключаем историю Telegram…</div>
 <div id="history" class="panel"></div>
 <div id="favorites" class="panel hidden"></div>
 <div id="all" class="panel hidden"></div>
@@ -128,33 +129,71 @@ const $=id=>document.getElementById(id);
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
-const HISTORY_KEY="music_roulette_history_v1";
+const HISTORY_KEY="music_roulette_history_v2";
+let historyLoaded=false;
+function setCloudStatus(message,color="#a6aabd"){
+ const el=$("cloudStatus");
+ if(el){el.textContent=message;el.style.color=color;}
+}
 function cloudGet(key){
- return new Promise(resolve=>{
-  if(!tg?.CloudStorage?.getItem){resolve(null);return;}
-  tg.CloudStorage.getItem(key,(error,value)=>resolve(error?null:value||null));
+ return new Promise((resolve,reject)=>{
+  if(!tg?.CloudStorage?.getItem){reject(new Error("CloudStorage недоступен. Открой мини-приложение через кнопку бота в Telegram."));return;}
+  tg.CloudStorage.getItem(key,(error,value)=>{
+   if(error)reject(error);else resolve(value||"");
+  });
  });
 }
 function cloudSet(key,value){
- return new Promise(resolve=>{
-  if(!tg?.CloudStorage?.setItem){resolve(false);return;}
-  tg.CloudStorage.setItem(key,value,error=>resolve(!error));
+ return new Promise((resolve,reject)=>{
+  if(!tg?.CloudStorage?.setItem){reject(new Error("CloudStorage недоступен. Открой мини-приложение через кнопку бота в Telegram."));return;}
+  tg.CloudStorage.setItem(key,value,error=>{
+   if(error)reject(error);else resolve(true);
+  });
  });
 }
 async function loadCloudHistory(){
- const saved=await cloudGet(HISTORY_KEY);
- if(!saved)return;
+ setCloudStatus("Подключаем историю Telegram…");
  try{
-  const names=JSON.parse(saved);
-  if(!Array.isArray(names))return;
-  history=names.map(name=>entries.find(e=>e.name===name)).filter(Boolean);
-  used=[...new Set(history.map(e=>entries.indexOf(e)))];
+  const saved=await cloudGet(HISTORY_KEY);
+  if(saved){
+   const names=JSON.parse(saved);
+   if(Array.isArray(names)){
+    history=names.map(name=>entries.find(e=>e.name===name)).filter(Boolean).slice(0,100);
+    used=[...new Set(history.map(e=>entries.indexOf(e)))];
+   }
+  }
+  historyLoaded=true;
   render();
- }catch(error){console.warn("Не удалось прочитать историю Telegram",error);}
+  setCloudStatus("История подключена к Telegram и будет синхронизироваться между устройствами.","#8bd5a5");
+ }catch(error){
+  console.warn("Ошибка Telegram CloudStorage:",error);
+  try{
+   const local=localStorage.getItem(HISTORY_KEY);
+   if(local){
+    const names=JSON.parse(local);
+    if(Array.isArray(names)){
+     history=names.map(name=>entries.find(e=>e.name===name)).filter(Boolean).slice(0,100);
+     used=[...new Set(history.map(e=>entries.indexOf(e)))];
+    }
+   }
+  }catch(localError){console.warn("Ошибка локальной истории:",localError);}
+  historyLoaded=true;
+  render();
+  setCloudStatus("Облачное сохранение недоступно: "+(error?.message||"ошибка Telegram")+". История пока сохраняется только на этом устройстве.","#f0bd70");
+ }
 }
-function saveCloudHistory(){
+async function saveCloudHistory(){
  const names=history.slice(0,100).map(e=>e.name);
- cloudSet(HISTORY_KEY,JSON.stringify(names));
+ const value=JSON.stringify(names);
+ try{localStorage.setItem(HISTORY_KEY,value);}catch(error){}
+ if(!historyLoaded)return;
+ try{
+  await cloudSet(HISTORY_KEY,value);
+  setCloudStatus("Сохранено в Telegram CloudStorage ✓","#8bd5a5");
+ }catch(error){
+  console.warn("Не удалось сохранить историю в Telegram:",error);
+  setCloudStatus("Не удалось сохранить в облако: "+(error?.message||"ошибка Telegram")+". Локальная копия сохранена.","#f0bd70");
+ }
 }
 
 function draw(){
@@ -248,6 +287,7 @@ function escapeTrack(value){
 }
 
 function spin(){
+ if(!historyLoaded){setCloudStatus("Подожди: история ещё загружается…","#f0bd70");return;}
  if(spinning)return;
  let available=entries.map((e,i)=>i);
  if($("noRepeat").checked){
