@@ -211,12 +211,22 @@ function applyLanguage(){
  setCloudStatus(cloudStatusKey);
  try{localStorage.setItem(LANGUAGE_KEY,appLanguage);}catch(e){}
 }
+function openSharedGenreFromStartParam(){
+ if($("languageOverlay")&&!$("languageOverlay").classList.contains("language-hidden"))return;
+ const startParam=tg?.initDataUnsafe?.start_param||new URLSearchParams(window.location.search).get("startapp")||"";
+ const match=String(startParam).match(/^genre_(\\d+)$/);
+ if(!match)return;
+ const index=Number(match[1]);
+ if(!entries[index])return;
+ window.musicRouletteOpenPlaylist(index);
+}
 function chooseLanguage(lang){
  appLanguage=lang==="en"?"en":"ru";
  try{localStorage.setItem(LANGUAGE_KEY,appLanguage);}catch(e){}
  $("languageOverlay").classList.add("language-hidden");
  try{applyLanguage();buildPicker();render();renderGenreChoices();updateFavoriteButton();if(last)showTracks(last);}
  catch(error){console.error("Language switch error:",error);}
+ openSharedGenreFromStartParam();
 }
 window.selectMusicLanguage=chooseLanguage;
 $("languageSettings").addEventListener("click",()=>$("languageOverlay").classList.remove("language-hidden"));
@@ -532,13 +542,14 @@ function spin(){
  },{once:true});
 }
 $("spin").onclick=spin;
-$("share").onclick=async()=>{
+$("share").onclick=()=>{
  if(!last){alert(tr("shareChooseGenre"));return;}
- const textToShare=(appLanguage==="en"?"My music genre is ":"Мой музыкальный жанр — ")+displayName(last.name)+"! 🎵";
- const appUrl="https://j86dkqg8nm-lab.github.io/Music-roulette/";
- const shareUrl="https://t.me/share/url?url="+encodeURIComponent(appUrl)+"&text="+encodeURIComponent(textToShare);
+ const genreIndex=entries.findIndex(e=>e.name===last.name);
+ if(genreIndex<0)return;
+ const textToShare=(appLanguage==="en"?"Try this music genre: ":"Попробуй этот музыкальный жанр: ")+displayName(last.name)+"! 🎵";
+ const miniAppUrl="https://t.me/MusicRoulette_bot?startapp=genre_"+genreIndex;
+ const shareUrl="https://t.me/share/url?url="+encodeURIComponent(miniAppUrl)+"&text="+encodeURIComponent(textToShare);
  if(tg&&tg.openTelegramLink)tg.openTelegramLink(shareUrl);
- else if(navigator.share){try{await navigator.share({title:"Music Roulette",text:textToShare,url:appUrl});}catch(error){}}
  else window.open(shareUrl,"_blank");
 };
 $("support").onclick=()=>{
@@ -552,6 +563,7 @@ document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
  ["history","favorites","all","byGenre"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
 });
 buildPicker();render();renderGenreChoices();applyLanguage();
+openSharedGenreFromStartParam();
 loadCloudHistory();
 </script>
 </body>
