@@ -531,10 +531,13 @@ function spin(){
    }catch(error){}
   }
  },115);
- pickerTrack.addEventListener("transitionend",function finish(event){
-  if(event.propertyName!=="transform")return;
-  pickerTrack.removeEventListener("transitionend",finish);
+ let finished=false;
+ const finishSpin=()=>{
+  if(finished)return;
+  finished=true;
+  clearTimeout(finishFallback);
   clearInterval(tick);
+  pickerTrack.removeEventListener("transitionend",onTransitionEnd);
   pickerPosition=2*n+target;
   pickerTrack.style.transition="none";
   pickerTrack.style.transform="translate3d(0,"+pickerOffset(pickerPosition)+"px,0)";
@@ -555,7 +558,12 @@ function spin(){
   showTracks(last);
   render();
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
- },{once:true});
+ };
+ const onTransitionEnd=event=>{
+  if(event.propertyName==="transform")finishSpin();
+ };
+ pickerTrack.addEventListener("transitionend",onTransitionEnd);
+ const finishFallback=setTimeout(finishSpin,5400);
 }
 $("spin").onclick=spin;
 $("share").onclick=()=>{
