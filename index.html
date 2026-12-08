@@ -79,7 +79,7 @@ footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
  <div class="sub" id="appSubtitle">Открой для себя новую музыку</div>
 </header>
 <button class="language-button" id="languageSettings" type="button">⚙️ Язык: Русский</button>
-<div class="language-overlay" id="languageOverlay"><div class="language-card"><h2 id="languageTitle">Выбери язык</h2><p id="languagePrompt">Язык можно будет изменить в настройках</p><button class="language-choice" type="button" data-language="ru">🇷🇺 Русский</button><button class="language-choice" type="button" data-language="en">🇬🇧 English</button></div></div>
+<div class="language-overlay" id="languageOverlay"><div class="language-card"><h2 id="languageTitle">Выбери язык</h2><p id="languagePrompt">Язык можно будет изменить в настройках</p><button class="language-choice" type="button" data-language="ru" onclick="window.selectMusicLanguage(&quot;ru&quot;)">🇷🇺 Русский</button><button class="language-choice" type="button" data-language="en" onclick="window.selectMusicLanguage(&quot;en&quot;)">🇬🇧 English</button></div></div>
 
 <div class="wheel-wrap">
  <div class="picker-caption">ВЫБЕРИ СВОЁ ЗВУЧАНИЕ</div>
@@ -207,7 +207,14 @@ function applyLanguage(){
  document.querySelector("footer").textContent=tr("footer");
  try{localStorage.setItem(LANGUAGE_KEY,appLanguage);}catch(e){}
 }
-function chooseLanguage(lang){appLanguage=lang==="en"?"en":"ru";applyLanguage();$("languageOverlay").classList.add("language-hidden");buildPicker();render();renderGenreChoices();updateFavoriteButton();if(last)showTracks(last);}
+function chooseLanguage(lang){
+ appLanguage=lang==="en"?"en":"ru";
+ try{localStorage.setItem(LANGUAGE_KEY,appLanguage);}catch(e){}
+ $("languageOverlay").classList.add("language-hidden");
+ try{applyLanguage();buildPicker();render();renderGenreChoices();updateFavoriteButton();if(last)showTracks(last);}
+ catch(error){console.error("Language switch error:",error);}
+}
+window.selectMusicLanguage=chooseLanguage;
 $("languageSettings").addEventListener("click",()=>$("languageOverlay").classList.remove("language-hidden"));
 document.querySelectorAll("[data-language]").forEach(b=>b.addEventListener("click",()=>chooseLanguage(b.dataset.language)));
 try{const savedLanguage=localStorage.getItem(LANGUAGE_KEY);if(savedLanguage==="ru"||savedLanguage==="en"){appLanguage=savedLanguage;$("languageOverlay").classList.add("language-hidden");}else $("languageOverlay").classList.remove("language-hidden");}catch(e){$("languageOverlay").classList.remove("language-hidden");}
