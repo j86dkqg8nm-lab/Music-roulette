@@ -197,7 +197,13 @@ async function showTracks(genre){
    return '<div class="track"><div class="track-name">'+name+'</div><div class="track-artist">'+artist+'</div><div class="track-country">Каталог: '+country+'</div><a href="https://www.youtube.com/results?search_query='+query+'" target="_blank" rel="noopener noreferrer">▶ Найти на YouTube</a></div>';
   }).join("");
  }catch(error){
-  box.innerHTML='<div class="track-status">Не получилось загрузить рекомендации. Проверь подключение к интернету и попробуй снова.</div>';
+  const fallback=[
+   {label:"Популярные треки",query:term+" best songs"},
+   {label:"Классика жанра",query:term+" greatest hits"},
+   {label:"Новые исполнители",query:term+" new music"}
+  ];
+  box.innerHTML='<div class="track-status" style="margin-bottom:10px">Музыкальный каталог сейчас недоступен, но вот что можно послушать:</div>'+
+   fallback.map(item=>'<div class="track"><div class="track-name">'+item.label+'</div><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(item.query)+'" target="_blank" rel="noopener noreferrer">▶ Искать на YouTube</a></div>').join("");
  }
 }
 
