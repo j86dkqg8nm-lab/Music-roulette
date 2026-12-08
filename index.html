@@ -333,11 +333,47 @@ function playlistMarkup(genre){
   '</div></div>';
  }).join("");
 }
+function normalizeGenreSearch(value){
+ return String(value||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
+}
+function genreSearchDistance(a,b){
+ if(Math.abs(a.length-b.length)>1)return 99;
+ let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const cur=[i];
+  for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+  prev=cur;
+ }
+ return prev[b.length];
+}
+const genreSearchAliases={
+ "реп":"рэп","рэп":"реп","rap":"рэп","rep":"рэп",
+ "rock":"рок","rok":"рок","рокк":"рок",
+ "pop":"поп","попс":"поп",
+ "metal":"метал","metall":"метал",
+ "hiphop":"хип хоп","hip":"хип","hop":"хоп",
+ "jazz":"джаз","blues":"блюз","punk":"панк","country":"кантри","folk":"фолк",
+ "techno":"техно","house":"хаус","trance":"транс","reggae":"регги",
+ "soul":"соул","funk":"фанк","disco":"диско","classical":"классическая музыка"
+};
+function genreMatchesSearch(genre,query){
+ const q=normalizeGenreSearch(query);
+ if(!q)return true;
+ const qTokens=q.split(" ").filter(Boolean);
+ const base=normalizeGenreSearch(genre.name+" "+genre.category);
+ const candidates=[base,...Object.entries(genreSearchAliases).filter(([a,b])=>base.includes(normalizeGenreSearch(b))).map(([a])=>normalizeGenreSearch(a))];
+ const candidateTokens=candidates.flatMap(s=>s.split(" ")).filter(Boolean);
+ const expanded=qTokens.flatMap(t=>[t,normalizeGenreSearch(genreSearchAliases[t]||"")]).filter(Boolean);
+ return qTokens.every(token=>{
+  const forms=[token,normalizeGenreSearch(genreSearchAliases[token]||"")].filter(Boolean);
+  return forms.some(form=>candidateTokens.some(word=>word.includes(form)||form.includes(word)||((form.length>=3&&word.length>=3)&&genreSearchDistance(form,word)<=1)));
+ });
+}
 function renderGenreChoices(){
  const box=$("genreChoices");
  if(!box)return;
- const q=($("genreSearch")?.value||"").trim().toLowerCase();
- const matches=entries.filter(e=>(e.name+" "+e.category).toLowerCase().includes(q));
+ const q=$("genreSearch")?.value||"";
+ const matches=entries.filter(e=>genreMatchesSearch(e,q));
  box.innerHTML=matches.map(e=>{
   const index=entries.indexOf(e),selected=chosenPlaylistGenre?.name===e.name;
   return '<div style="margin:6px 0;padding:9px 10px;border:1px solid '+(selected?'#7185bd':'#343d52')+';border-radius:12px;background:'+(selected?'#20283a':'#171c29')+'">'+
