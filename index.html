@@ -11,8 +11,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:#11131b;color:#f5f5fa;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:22px 16px 35px}
 header{text-align:center;margin-bottom:22px}
-.music-emojis{position:relative;width:190px;height:48px;margin:0 auto 2px;overflow:visible;pointer-events:none}
-.music-emoji{position:absolute;top:7px;font-size:27px;opacity:0;animation:musicEmojiFade 2.8s ease-out forwards;filter:drop-shadow(0 2px 8px #8b7cff55)}
+.music-emojis{position:relative;width:220px;height:52px;margin:0 auto 2px;overflow:visible;pointer-events:none}
+.music-emoji{position:absolute;top:7px;font-size:29px;opacity:0;animation:musicEmojiFade 3.6s ease-out forwards;filter:drop-shadow(0 2px 8px #8b7cff55)}
 @keyframes musicEmojiFade{0%{opacity:0;transform:translateY(13px) scale(.55) rotate(-18deg)}18%{opacity:1;transform:translateY(0) scale(1) rotate(0)}72%{opacity:.85}100%{opacity:0;transform:translateY(-23px) scale(.8) rotate(16deg)}}
 h1{font-size:27px;margin:5px 0}
 .sub{color:#999eaf;font-size:13px}
@@ -183,19 +183,19 @@ const $=id=>document.getElementById(id);
 const NO_REPEAT_KEY="music_roulette_no_repeat_v1";
 try{$("noRepeat").checked=localStorage.getItem(NO_REPEAT_KEY)==="1";}catch(error){}
 $("noRepeat").addEventListener("change",()=>{try{localStorage.setItem(NO_REPEAT_KEY,$("noRepeat").checked?"1":"0");}catch(error){}});
-const musicEmojiPool=["🎸","🎹","🎧","🎤","🎼","🎶","🎷","🥁","🎺","🎻","🎵","🪇"];
+const musicEmojiPool=["🎸","🎹","🎧","🎤","🎼","🎶","🎷","🥁","🎺","🎻","🎵","🪇","🎚️","🎛️","🎙️","🪕","🪘","🪈","🔊","💿","📀","🎵","🎶","🎸","🎧"];
 function spawnMusicEmoji(){
  const box=$("musicEmojis");if(!box)return;
  const item=document.createElement("span");
  item.className="music-emoji";
  item.textContent=musicEmojiPool[Math.floor(Math.random()*musicEmojiPool.length)];
- item.style.left=(8+Math.random()*160)+"px";
+ item.style.left=(4+Math.random()*192)+"px";
  item.style.top=(Math.random()*16)+"px";
  box.appendChild(item);
  item.addEventListener("animationend",()=>item.remove(),{once:true});
 }
 spawnMusicEmoji();
-setInterval(spawnMusicEmoji,650);
+setInterval(spawnMusicEmoji,900);
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 const LANGUAGE_KEY="music_roulette_language_v1";
