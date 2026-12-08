@@ -300,7 +300,7 @@ async function saveCloudHistory(){
   setCloudStatus("cloudSaved","#8bd5a5");
  }catch(error){
   console.warn("Не удалось сохранить историю в Telegram:",error);
-  setCloudStatus(tr("cloudUnavailable"),"#f0bd70");
+  setCloudStatus("cloudUnavailable","#f0bd70");
  }
 }
 
@@ -341,7 +341,7 @@ async function saveCloudFavorites(){
   setCloudStatus("cloudHistorySaved","#8bd5a5");
  }catch(error){
   console.warn("Не удалось сохранить избранное в Telegram:",error);
-  setCloudStatus(tr("cloudUnavailable"),"#f0bd70");
+  setCloudStatus("cloudUnavailable","#f0bd70");
  }
 }
 function toggleFavorite(e){
@@ -465,7 +465,7 @@ function escapeTrack(value){
 }
 
 function spin(){
- if(!historyLoaded){setCloudStatus(tr("spinWait"),"#f0bd70");return;}
+ if(!historyLoaded){setCloudStatus("spinWait","#f0bd70");return;}
  if(spinning)return;
  let available=entries.map((e,i)=>i);
  if($("noRepeat").checked){
