@@ -322,14 +322,17 @@ const recommendations={
 function showTracks(genre){
  const box=$("tracks");
  if(!box||!genre)return;
- const list=recommendations[genre.category]||recommendations["Рок"];
- const shuffled=[...list];
- for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
- const selected=shuffled.slice(0,3);
- box.innerHTML='<div class="track-status" style="margin-bottom:8px">Подборка из направления: '+escapeTrack(genre.category)+' · жанр: '+escapeTrack(genre.name)+'</div>'+
-  selected.map(([title,artist])=>{
-   const query=encodeURIComponent(title+" "+artist);
-   return '<div class="track"><div class="track-name">'+escapeTrack(title)+'</div><div class="track-artist">'+escapeTrack(artist)+'</div><a href="https://www.youtube.com/results?search_query='+query+'" target="_blank" rel="noopener noreferrer">▶ Найти на YouTube</a></div>';
+ const name=genre.name;
+ const category=genre.category;
+ const searches=[
+  {label:"Популярные треки",query:name+" songs"},
+  {label:"Лучшие композиции",query:"best "+name+" music"},
+  {label:"Подборка и плейлисты",query:name+" playlist"}
+ ];
+ box.innerHTML='<div class="track-status" style="margin-bottom:10px">Подборка именно по жанру: <strong>'+escapeTrack(name)+'</strong></div>'+
+  searches.map(item=>{
+   const query=encodeURIComponent(item.query);
+   return '<div class="track"><div class="track-name">'+escapeTrack(item.label)+'</div><a href="https://www.youtube.com/results?search_query='+query+'" target="_blank" rel="noopener noreferrer">▶ Найти на YouTube</a></div>';
   }).join("");
 }
 function escapeTrack(value){
