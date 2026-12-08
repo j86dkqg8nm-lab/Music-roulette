@@ -350,11 +350,12 @@ window.musicRouletteFavorite=function(index,event){
   if(entry)toggleFavorite(entry);
 };
 function render(){
- renderGenreChoices();
+ // Сначала обновляем историю и остальные основные панели, чтобы ошибка поиска жанров не мешала сохранению результата.
  $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${displayName(e.name)}<br><small style="color:#999">${displayName(e.category)}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecallGenre(${entries.indexOf(e)})">${tr("listenBtn")}</button>${heartButton(e)}</span></div>`).join(""):tr("noHistory");
  $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${displayName(e.name)}<br><small style="color:#999">${displayName(e.category)}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteOpenPlaylist(${entries.indexOf(e)})">${tr("listenBtn")}</button>${heartButton(e)}</span></div>`).join(""):tr("noFavorites");
  $("all").innerHTML=entries.map((e,i)=>`<div class="item"><span>${displayName(e.name)}<br><small style="color:#999">${displayName(e.category)}</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecallGenre(${i})">${tr("listenBtn")}</button>${heartButton(e)}</span></div>`).join("");
- if(last)showTracks(last);
+ try{renderGenreChoices();}catch(error){console.error("Genre list render error:",error);}
+ if(last){try{showTracks(last);}catch(error){console.error("Track recommendations render error:",error);$("tracks").innerHTML='<div class="track-status">Не удалось загрузить рекомендации. Попробуй ещё раз.</div>';}}
 }
 window.musicRouletteRecall=function(index){const genre=history[Number(index)];if(!genre)return;last=genre;$("result").textContent=displayName(genre.name);$("category").textContent=displayName(genre.category);showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
 window.musicRouletteRecallGenre=function(index){const genre=entries[Number(index)];if(!genre)return;last=genre;$("result").textContent=displayName(genre.name);$("category").textContent=displayName(genre.category);showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
@@ -552,12 +553,16 @@ function spin(){
   last=entries[target];
   history.unshift(last);history=history.slice(0,100);
   if($("noRepeat").checked)used.push(target);
+  // Сразу фиксируем историю локально, затем отправляем её в Telegram CloudStorage.
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.map(e=>e.name)));}catch(error){console.warn("Local history save failed:",error);}
   saveCloudHistory();
   $("result").textContent=displayName(last.name);
   $("category").textContent=displayName(last.category);
   updateFavoriteButton();
-  showTracks(last);
   render();
+  // Отдельный вызов после render гарантирует, что рекомендации не затрутся перерисовкой панелей.
+  try{showTracks(last);}catch(error){console.error("Track recommendations render error:",error);$("tracks").innerHTML='<div class="track-status">Не удалось загрузить рекомендации. Попробуй ещё раз.</div>';}
+  setTimeout(()=>{if(last&&$("tracks").children.length===0)showTracks(last);},120);
   if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
  };
  const onTransitionEnd=event=>{
