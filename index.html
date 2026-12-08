@@ -348,7 +348,7 @@ function renderGenreChoices(){
 window.musicRouletteChoosePlaylist=function(index){
  const genre=entries[Number(index)];
  if(!genre)return;
- chosenPlaylistGenre=genre;
+ chosenPlaylistGenre=chosenPlaylistGenre?.name===genre.name?null:genre;
  renderGenreChoices();
 };
 $("genreSearch")?.addEventListener("input",renderGenreChoices);
