@@ -276,7 +276,8 @@ const genreRecommendations={"Альтернативный рок":[{"title":"Cre
 function serviceLink(url,platform,icon,extraClass=''){
  const safeUrl=escapeTrack(url);
  const openAction='';
- const iconContent=icon==='yandex'?'<img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Yandex_Music_icon_2023.svg" alt="">':({youtube:'▶',apple:'♪',spotify:'≋',soundcloud:'☁'}[icon]);\n return '<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"'+(extraClass?' class="'+extraClass+'"':'')+openAction+'><span class="service-icon service-icon-'+icon+'">'+iconContent+'</span><span>'+platform+'</span></a>';
+ const iconContent=icon==='yandex'?'<img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Yandex_Music_icon_2023.svg" alt="">':({youtube:'▶',apple:'♪',spotify:'≋',soundcloud:'☁'}[icon]);
+ return '<a href="'+safeUrl+'" target="_blank" rel="noopener noreferrer"'+(extraClass?' class="'+extraClass+'"':'')+openAction+'><span class="service-icon service-icon-'+icon+'">'+iconContent+'</span><span>'+platform+'</span></a>';
 }
 function showTracks(genre){
  const box=$("tracks");
