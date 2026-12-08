@@ -119,7 +119,7 @@ footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
 <div id="history" class="panel"></div>
 <div id="favorites" class="panel hidden"></div>
 <div id="all" class="panel hidden"></div>
-<div id="byGenre" class="panel hidden"><h3 style="margin:2px 0 12px;font-size:16px">🎧 Слушать по жанру</h3><input id="genreSearch" type="search" placeholder="Найти жанр…" style="width:100%;height:44px;padding:0 12px;border:1px solid #414a61;border-radius:10px;background:#171c29;color:#fff;font-size:15px;box-sizing:border-box"><div id="genreChoices" style="margin-top:10px"></div><div id="genrePlaylist" style="margin-top:14px"><div class="track-status">Выбери жанр, чтобы открыть подборку из 20 треков.</div></div></div>
+<div id="byGenre" class="panel hidden"><h3 style="margin:2px 0 12px;font-size:16px">🎧 Слушать по жанру</h3><input id="genreSearch" type="search" placeholder="Найти жанр…" style="width:100%;height:44px;padding:0 12px;border:1px solid #414a61;border-radius:10px;background:#171c29;color:#fff;font-size:15px;box-sizing:border-box"><div id="genreChoices" style="margin-top:10px"></div></div></div>
 
 <footer>123 музыкальных направления · Music Roulette</footer>
 
@@ -317,26 +317,12 @@ function rouletteTrackKeys(){
  Object.values(genreRecommendations).forEach(list=>(list||[]).forEach(t=>keys.add((t.title+"|"+t.artist).toLowerCase())));
  return keys;
 }
-function renderGenreChoices(){
- const box=$("genreChoices");
- if(!box)return;
- const q=($("genreSearch")?.value||"").trim().toLowerCase();
- const matches=entries.filter(e=>(e.name+" "+e.category).toLowerCase().includes(q));
- box.innerHTML=matches.map(e=>'<button type="button" class="secondary" style="width:100%;display:flex;justify-content:space-between;text-align:left;margin:5px 0;padding:11px 12px" onclick="window.musicRouletteChoosePlaylist('+entries.indexOf(e)+')"><span>'+escapeTrack(e.name)+'</span><small style="color:#a6aabd">'+escapeTrack(e.category)+'</small></button>').join("")||'<div class="track-status">Ничего не найдено.</div>';
-}
-window.musicRouletteChoosePlaylist=function(index){
- const genre=entries[Number(index)];
- if(!genre)return;
- chosenPlaylistGenre=genre;
- const box=$("genrePlaylist");
+function playlistMarkup(genre){
  const picks=genrePlaylists[genre.name]||[];
  const blocked=rouletteTrackKeys();
  const safePicks=picks.filter(t=>!blocked.has((t.title+"|"+t.artist).toLowerCase()));
- if(safePicks.length<20){
-  box.innerHTML='<div class="track-status"><strong>'+escapeTrack(genre.name)+'</strong><br>Подборка ещё пополняется. Здесь появятся 20 отдельных треков, без единого совпадения с песнями из рулетки.</div>';
-  return;
- }
- box.innerHTML='<h3 style="font-size:16px;margin:0 0 10px">'+escapeTrack(genre.name)+' · 20 треков</h3>'+safePicks.slice(0,20).map(track=>{
+ if(safePicks.length<20)return '<div class="track-status">Подборка ещё пополняется. Здесь появятся 20 отдельных треков.</div>';
+ return '<h3 style="font-size:16px;margin:12px 0 10px">'+escapeTrack(genre.name)+' · 20 треков</h3>'+safePicks.slice(0,20).map(track=>{
   const query=encodeURIComponent(track.title+" "+track.artist);
   return '<div class="track"><div class="track-name">'+escapeTrack(track.title)+'</div><div class="track-artist">'+escapeTrack(track.artist)+'</div><div class="track-links">'+
    serviceLink('https://www.youtube.com/results?search_query='+query,'YouTube','youtube')+
@@ -346,6 +332,24 @@ window.musicRouletteChoosePlaylist=function(index){
    serviceLink('https://soundcloud.com/search?q='+query,'SoundCloud','soundcloud')+
   '</div></div>';
  }).join("");
+}
+function renderGenreChoices(){
+ const box=$("genreChoices");
+ if(!box)return;
+ const q=($("genreSearch")?.value||"").trim().toLowerCase();
+ const matches=entries.filter(e=>(e.name+" "+e.category).toLowerCase().includes(q));
+ box.innerHTML=matches.map(e=>{
+  const index=entries.indexOf(e),selected=chosenPlaylistGenre?.name===e.name;
+  return '<div style="margin:6px 0;padding:9px 10px;border:1px solid '+(selected?'#7185bd':'#343d52')+';border-radius:12px;background:'+(selected?'#20283a':'#171c29')+'">'+
+   '<button type="button" class="secondary" style="width:100%;display:flex;justify-content:space-between;text-align:left;padding:5px 2px" onclick="window.musicRouletteChoosePlaylist('+index+')"><span>'+escapeTrack(e.name)+'</span><small style="color:#a6aabd">'+escapeTrack(e.category)+'</small></button>'+
+   (selected?playlistMarkup(e):'')+'</div>';
+ }).join("")||'<div class="track-status">Ничего не найдено.</div>';
+}
+window.musicRouletteChoosePlaylist=function(index){
+ const genre=entries[Number(index)];
+ if(!genre)return;
+ chosenPlaylistGenre=genre;
+ renderGenreChoices();
 };
 $("genreSearch")?.addEventListener("input",renderGenreChoices);
 
