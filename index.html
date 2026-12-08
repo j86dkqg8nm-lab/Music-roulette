@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#11131b">
+<title>Music Roulette</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11131b;color:#f5f5fa;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:22px 16px 35px}
+header{text-align:center;margin-bottom:22px}
+h1{font-size:27px;margin:5px 0}
+.sub{color:#999eaf;font-size:13px}
+.wheel-wrap{position:relative;width:min(90vw,390px);margin:25px auto 18px}
+canvas{width:100%;height:auto;display:block}
+.pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);font-size:31px;color:#fff;text-shadow:0 2px 5px #000}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;border-radius:50%;background:#191d2a;border:4px solid #fff;display:grid;place-items:center;font-size:28px;pointer-events:none}
+.result{background:#202433;border:1px solid #303749;border-radius:17px;padding:17px;text-align:center;margin:15px 0}
+.small{font-size:11px;color:#a6aabd;letter-spacing:1px}
+#result{font-size:25px;font-weight:800;margin:8px 0}
+#category{font-size:13px;color:#aab0c2}
+button{border:0;border-radius:13px;padding:14px;color:white;font-size:15px;font-weight:650;cursor:pointer}
+button:disabled{opacity:.5}
+.primary{width:100%;background:linear-gradient(120deg,#7657e8,#b24b9e);font-size:17px;padding:17px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.secondary{background:#242a39;border:1px solid #343c50}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:22px 0 12px}
+.tab{background:#202433;color:#b8bed0;padding:11px 5px;font-size:12px}
+.tab.active{background:#5745a7;color:white}
+.panel{background:#202433;border-radius:14px;padding:14px;margin-top:10px}
+.hidden{display:none!important}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #34394a;font-size:13px}
+.item:last-child{border:0}
+.item button{padding:7px 10px;background:#30374a;font-size:12px}
+.toggle{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#d7d9e3;margin:15px 0}
+input{accent-color:#9271ed;width:19px;height:19px}
+footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+<header>
+ <div style="font-size:30px">🎵</div>
+ <h1>MUSIC ROULETTE</h1>
+ <div class="sub">Открой для себя новую музыку</div>
+</header>
+
+<div class="wheel-wrap">
+ <div class="pointer">▼</div>
+ <canvas id="wheel" width="720" height="720"></canvas>
+ <div class="center">♫</div>
+</div>
+
+<div class="result">
+ <div class="small">ТВОЙ МУЗЫКАЛЬНЫЙ ЖАНР</div>
+ <div id="result">?</div>
+ <div id="category">Нажми на кнопку и крути колесо</div>
+</div>
+
+<button class="primary" id="spin">🎲 КРУТИТЬ РУЛЕТКУ</button>
+<div class="actions">
+ <button class="secondary" id="again">↻ Ещё раз</button>
+ <button class="secondary" id="favorite">♡ В избранное</button>
+</div>
+
+<div class="toggle">
+ <span>Не повторять выпавшие жанры</span>
+ <input type="checkbox" id="noRepeat">
+</div>
+
+<div class="tabs">
+ <button class="tab active" data-tab="history">История</button>
+ <button class="tab" data-tab="favorites">Избранное</button>
+ <button class="tab" data-tab="all">Все жанры</button>
+</div>
+
+<div id="history" class="panel"></div>
+<div id="favorites" class="panel hidden"></div>
+<div id="all" class="panel hidden"></div>
+
+<footer>123 музыкальных направления · Music Roulette</footer>
+
+<script>
+const groups={
+"Рок":["Альтернативный рок","Инди-рок","Гранж","Психоделический рок","Прогрессивный рок","Хард-рок","Софт-рок","Построк","Глэм-рок","Гаражный рок","Блюз-рок","Южный рок"],
+"Поп-музыка":["Синти-поп","Дэнс-поп","Инди-поп","Электропоп","Поп-рок","K-pop","J-pop","Арт-поп"],
+"Хип-хоп и рэп":["Трэп","Дрилл","Бум-бэп","Джаз-рэп","Гангста-рэп","Альтернативный хип-хоп","Лоу-фай-хип-хоп","Клауд-рэп"],
+"Электронная музыка":["Техно","Хаус","Транс","Драм-н-бейс","Дабстеп","UK Garage","IDM","Хардстайл","Брейкбит","Электро","Эмбиент","Трип-хоп","Биг-бит","Future Bass","Synthwave"],
+"Метал":["Хэви-метал","Трэш-метал","Дэт-метал","Блэк-метал","Пауэр-метал","Дум-метал","Прогрессив-метал","Симфонический метал","Ню-метал","Металкор","Дэткор","Фолк-метал"],
+"Джаз":["Свинг","Бибоп","Кул-джаз","Фьюжн","Латин-джаз","Диксиленд","Смус-джаз","Авангардный джаз"],
+"Блюз":["Дельта-блюз","Чикагский блюз","Техасский блюз","Электрический блюз","Пиано-блюз"],
+"Кантри":["Кантри-поп","Блюграсс","Альт-кантри","Аутло-кантри","Кантри-рок","Традиционное кантри"],
+"Фолк и народная музыка":["Фолк-рок","Инди-фолк","Неофолк","Селтик-фолк","Американа","Этно-фолк","Традиционный фолк"],
+"R&B и соул":["Современный R&B","Нео-соул","Фанк","Диско","Ретро-соул","Госпел","Quiet Storm","PBR&B"],
+"Регги":["Ска","Рокстеди","Даб","Дэнсхолл","Реггетон","Рутс-регги"],
+"Панк":["Классический панк","Хардкор-панк","Поп-панк","Постпанк","Краст-панк","Ска-панк"],
+"Классическая музыка":["Барокко","Классицизм","Романтизм","Импрессионизм","Минимализм","Авангардная классика"],
+"Латиноамериканская музыка":["Сальса","Бачата","Самба","Босанова","Меренге","Кумбия","Танго","Болеро"],
+"World Music":["Афробит","Афробитс","Фадо","Фламенко","Региональная индийская музыка","Арабская музыка","Гамелан","Клезмер"]
+};
+
+const entries=Object.entries(groups).flatMap(([category,genres])=>genres.map(name=>({name,category})));
+const colors=["#e45c65","#dc874b","#d5b14d","#79a66b","#459c9a","#5688bd","#7964b3","#b45d91"];
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+const n=entries.length,step=2*Math.PI/n;
+let angle=0,spinning=false,last=null;
+let history=[],favorites=[],used=[];
+const $=id=>document.getElementById(id);
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+function draw(){
+ const cx=360,cy=360,r=350;
+ ctx.clearRect(0,0,720,720);
+ entries.forEach((e,i)=>{
+  const a=angle+i*step-Math.PI/2;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+step);ctx.closePath();
+  ctx.fillStyle=colors[Object.keys(groups).indexOf(e.category)%colors.length];
+  ctx.fill();ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1;ctx.stroke();
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(a+step/2);
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  ctx.fillStyle="white";ctx.font="bold 11px Arial";
+  ctx.shadowColor="#333";ctx.shadowBlur=2;
+  const label=e.name.length>19?e.name.slice(0,18)+"…":e.name;
+  ctx.fillText(label,r-12,0);ctx.restore();
+ });
+}
+function render(){
+ $("history").innerHTML=history.length?history.map((e,i)=>`<div class="item"><span>${history.length-i}. ${e.name}<br><small style="color:#999">${e.category}</small></span><button data-fav="${entries.indexOf(e)}">♡</button></div>`).join(""):"Пока нет результатов. Крути колесо!";
+ $("favorites").innerHTML=favorites.length?favorites.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span><button data-remove="${entries.indexOf(e)}">Удалить</button></div>`).join(""):"Здесь будут твои любимые жанры.";
+ $("all").innerHTML=entries.map(e=>`<div class="item"><span>${e.name}<br><small style="color:#999">${e.category}</small></span><button data-fav="${entries.indexOf(e)}">♡</button></div>`).join("");
+}
+function addFavorite(e){
+ if(e&&!favorites.some(x=>x.name===e.name))favorites.push(e);
+ render();
+}
+function spin(){
+ if(spinning)return;
+ let available=entries.map((e,i)=>i);
+ if($("noRepeat").checked){
+  available=available.filter(i=>!used.includes(i));
+  if(!available.length){used=[];available=entries.map((e,i)=>i);alert("Все жанры пройдены! Начинаем новый круг.");}
+ }
+ const target=available[Math.floor(Math.random()*available.length)];
+ const desired=-target*step-step/2;
+ const extra=(5+Math.random()*4)*Math.PI*2;
+ const end=angle+extra+((desired-angle-extra)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+ const start=angle,begin=performance.now(),duration=4800;
+ spinning=true;$("spin").disabled=true;$("spin").textContent="ВРАЩАЕТСЯ…";
+ function frame(now){
+  const t=Math.min(1,(now-begin)/duration),ease=1-Math.pow(1-t,5);
+  angle=start+(end-start)*ease;draw();
+  if(t<1){requestAnimationFrame(frame);return;}
+  angle=end;draw();spinning=false;$("spin").disabled=false;$("spin").textContent="🎲 КРУТИТЬ РУЛЕТКУ";
+  last=entries[target];history.unshift(last);
+  if($("noRepeat").checked)used.push(target);
+  $("result").textContent=last.name;$("category").textContent=last.category;
+  $("favorite").textContent=favorites.some(x=>x.name===last.name)?"♥ В избранном":"♡ В избранное";
+  render();
+  if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+ }
+ requestAnimationFrame(frame);
+}
+$("spin").onclick=spin;
+$("again").onclick=spin;
+$("favorite").onclick=()=>{if(last){addFavorite(last);$("favorite").textContent="♥ В избранном";}};
+document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ ["history","favorites","all"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
+});
+document.addEventListener("click",e=>{
+ const f=e.target.dataset.fav,r=e.target.dataset.remove;
+ if(f!==undefined)addFavorite(entries[Number(f)]);
+ if(r!==undefined){favorites=favorites.filter(x=>x.name!==entries[Number(r)].name);render();}
+});
+draw();render();
+</script>
+</body>
+</html>
