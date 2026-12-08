@@ -329,7 +329,7 @@ function render(){
 window.musicRouletteRecall=function(index){const genre=history[Number(index)];if(!genre)return;last=genre;$("result").textContent=displayName(genre.name);$("category").textContent=displayName(genre.category);showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
 window.musicRouletteRecallGenre=function(index){const genre=entries[Number(index)];if(!genre)return;last=genre;$("result").textContent=displayName(genre.name);$("category").textContent=displayName(genre.category);showTracks(genre);updateFavoriteButton();const box=document.querySelector(".recommendations");if(box)window.scrollTo({top:box.getBoundingClientRect().top+window.scrollY-18,behavior:"smooth"});if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();};
 function updateFavoriteButton(){
- if(last)$("favorite").textContent=isFavorite(last)?"♥ "+tr("inFavorites"):("♡ "+tr("addFavorite"));
+ $("favorite").textContent=last?(isFavorite(last)?"♥ "+tr("inFavorites"):"♡ "+tr("addFavorite")):tr("favorite");
 }
 async function saveCloudFavorites(){
  const names=favorites.map(e=>e.name);
