@@ -154,60 +154,68 @@ function addFavorite(e){
  render();
 }
 
-const marketNames={us:"США",gb:"Великобритания",jp:"Япония",kr:"Южная Корея",de:"Германия",fr:"Франция",br:"Бразилия",in:"Индия",au:"Австралия",ru:"Россия"};
-const genreTerms={
- "Рок":"rock","Поп-музыка":"pop music","Хип-хоп и рэп":"hip hop","Электронная музыка":"electronic music",
- "Метал":"metal","Джаз":"jazz","Блюз":"blues","Кантри":"country music","Фолк и народная музыка":"folk music",
- "R&B и соул":"R&B soul","Регги":"reggae","Панк":"punk rock","Классическая музыка":"classical music",
- "Латиноамериканская музыка":"Latin music","World Music":"world music"
+const recommendations={
+ "Рок":[
+  ["Smells Like Teen Spirit","Nirvana"],["Seven Nation Army","The White Stripes"],["Do I Wanna Know?","Arctic Monkeys"],["Paint It, Black","The Rolling Stones"],["Everlong","Foo Fighters"]
+ ],
+ "Поп-музыка":[
+  ["Blinding Lights","The Weeknd"],["Bad Romance","Lady Gaga"],["Toxic","Britney Spears"],["Levitating","Dua Lipa"],["Billie Jean","Michael Jackson"]
+ ],
+ "Хип-хоп и рэп":[
+  ["Lose Yourself","Eminem"],["HUMBLE.","Kendrick Lamar"],["Juicy","The Notorious B.I.G."],["SICKO MODE","Travis Scott"],["N.Y. State of Mind","Nas"]
+ ],
+ "Электронная музыка":[
+  ["Strobe","deadmau5"],["Around the World","Daft Punk"],["Breathe","The Prodigy"],["Windowlicker","Aphex Twin"],["Opus","Eric Prydz"]
+ ],
+ "Метал":[
+  ["Master of Puppets","Metallica"],["Raining Blood","Slayer"],["Holy Wars... The Punishment Due","Megadeth"],["Chop Suey!","System Of A Down"],["The Trooper","Iron Maiden"]
+ ],
+ "Джаз":[
+  ["So What","Miles Davis"],["Take Five","The Dave Brubeck Quartet"],["My Favorite Things","John Coltrane"],["Sing, Sing, Sing","Benny Goodman"],["Feeling Good","Nina Simone"]
+ ],
+ "Блюз":[
+  ["The Thrill Is Gone","B.B. King"],["Crossroads","Robert Johnson"],["Pride and Joy","Stevie Ray Vaughan"],["I'd Rather Go Blind","Etta James"],["Boom Boom","John Lee Hooker"]
+ ],
+ "Кантри":[
+  ["Jolene","Dolly Parton"],["Ring of Fire","Johnny Cash"],["Take Me Home, Country Roads","John Denver"],["The Gambler","Kenny Rogers"],["Before He Cheats","Carrie Underwood"]
+ ],
+ "Фолк и народная музыка":[
+  ["The Sound of Silence","Simon & Garfunkel"],["Rivers and Roads","The Head and the Heart"],["The Parting Glass","The High Kings"],["Ho Hey","The Lumineers"],["Fast Car","Tracy Chapman"]
+ ],
+ "R&B и соул":[
+  ["Ain't No Mountain High Enough","Marvin Gaye & Tammi Terrell"],["Superstition","Stevie Wonder"],["No Scrubs","TLC"],["At Last","Etta James"],["Get Lucky","Daft Punk ft. Pharrell Williams"]
+ ],
+ "Регги":[
+  ["Three Little Birds","Bob Marley & The Wailers"],["Legalize It","Peter Tosh"],["54-46 That's My Number","Toots & The Maytals"],["Bam Bam","Sister Nancy"],["Here I Come","Barrington Levy"]
+ ],
+ "Панк":[
+  ["Blitzkrieg Bop","Ramones"],["London Calling","The Clash"],["Basket Case","Green Day"],["Holiday in Cambodia","Dead Kennedys"],["Anarchy in the U.K.","Sex Pistols"]
+ ],
+ "Классическая музыка":[
+  ["Clair de Lune","Claude Debussy"],["Moonlight Sonata","Ludwig van Beethoven"],["The Four Seasons: Spring","Antonio Vivaldi"],["Gymnopédie No. 1","Erik Satie"],["Swan Lake","Pyotr Ilyich Tchaikovsky"]
+ ],
+ "Латиноамериканская музыка":[
+  ["La Vida Es Un Carnaval","Celia Cruz"],["Oye Como Va","Tito Puente"],["Mas Que Nada","Jorge Ben Jor"],["Bamboleo","Gipsy Kings"],["Obsesión","Aventura"]
+ ],
+ "World Music":[
+  ["Pata Pata","Miriam Makeba"],["Diarabi","Ali Farka Touré"],["Chan Chan","Buena Vista Social Club"],["Ya Rayah","Rachid Taha"],["Sodade","Cesária Évora"]
+ ]
 };
-function escapeTrack(value){
- return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-}
-function showTrackFallback(box,term){
- const fallback=[
-  {label:"Популярные треки",query:term+" best songs"},
-  {label:"Классика жанра",query:term+" greatest hits"},
-  {label:"Новые исполнители",query:term+" new music"}
- ];
- box.innerHTML='<div class="track-status" style="margin-bottom:10px">Подборка через музыкальный каталог недоступна. Вот варианты поиска:</div>'+
-  fallback.map(item=>'<div class="track"><div class="track-name">'+item.label+'</div><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(item.query)+'" target="_blank" rel="noopener noreferrer">▶ Искать на YouTube</a></div>').join("");
-}
-async function showTracks(genre){
+function showTracks(genre){
  const box=$("tracks");
  if(!box||!genre)return;
- box.innerHTML='<div class="track-status">Подбираю композиции из разных стран…</div>';
- const term=(genreTerms[genre.category]||"music")+" "+genre.name;
- const markets=["us","gb","jp","kr","de","fr","br","in","au","ru"];
- try{
-  const settled=await Promise.allSettled(markets.map(async country=>{
-   const url="https://itunes.apple.com/search?"+new URLSearchParams({term,media:"music",entity:"song",limit:"12",country});
-   const response=await fetch(url);
-   if(!response.ok)throw new Error("Search failed");
-   return {country,data:await response.json()};
-  }));
-  const unique=new Map();
-  settled.forEach(result=>{
-   if(result.status!=="fulfilled")return;
-   const {country,data}=result.value;
-   (data.results||[]).forEach(track=>{
-    if(track.trackId&&!unique.has(track.trackId))unique.set(track.trackId,{...track,country});
-   });
-  });
-  const tracks=[...unique.values()];
-  for(let i=tracks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tracks[i],tracks[j]]=[tracks[j],tracks[i]];}
-  const selected=tracks.slice(0,3);
-  if(!selected.length){showTrackFallback(box,term);return;}
-  box.innerHTML=selected.map(track=>{
-   const name=escapeTrack(track.trackName||"Без названия");
-   const artist=escapeTrack(track.artistName||"Неизвестный исполнитель");
-   const country=marketNames[track.country]||track.country.toUpperCase();
-   const query=encodeURIComponent((track.trackName||"")+" "+(track.artistName||""));
-   return '<div class="track"><div class="track-name">'+name+'</div><div class="track-artist">'+artist+'</div><div class="track-country">Каталог: '+country+'</div><a href="https://www.youtube.com/results?search_query='+query+'" target="_blank" rel="noopener noreferrer">▶ Найти на YouTube</a></div>';
+ const list=recommendations[genre.category]||recommendations["Рок"];
+ const shuffled=[...list];
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+ const selected=shuffled.slice(0,3);
+ box.innerHTML='<div class="track-status" style="margin-bottom:8px">Подборка из направления: '+escapeTrack(genre.category)+' · жанр: '+escapeTrack(genre.name)+'</div>'+
+  selected.map(([title,artist])=>{
+   const query=encodeURIComponent(title+" "+artist);
+   return '<div class="track"><div class="track-name">'+escapeTrack(title)+'</div><div class="track-artist">'+escapeTrack(artist)+'</div><a href="https://www.youtube.com/results?search_query='+query+'" target="_blank" rel="noopener noreferrer">▶ Найти на YouTube</a></div>';
   }).join("");
- }catch(error){
-  showTrackFallback(box,term);
- }
+}
+function escapeTrack(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 
 function spin(){
