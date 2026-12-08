@@ -63,14 +63,23 @@ footer{text-align:center;color:#747b90;font-size:11px;margin-top:22px}
 .track-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.track-links a{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border-radius:9px;background:#30374a;border:1px solid #414a61;color:white;text-decoration:none;font-size:11px;font-weight:650}.track-links a:first-child{background:#7657e8;border-color:#7657e8}.service-icon{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;border-radius:5px;font-size:14px;font-weight:900;line-height:1}.service-icon-youtube{background:#ff0033;color:white;border-radius:6px;font-size:12px}.service-icon-yandex{background:#171717;color:#ffd633;font-size:0;border-radius:6px;overflow:hidden}.service-icon-yandex img{width:20px;height:20px;display:block}.service-icon-apple{background:linear-gradient(135deg,#fa5c9b,#9b62e8);color:white;font-size:15px}.service-icon-spotify{background:#1DB954;color:#000;border-radius:50%;overflow:hidden}.service-icon-soundcloud{background:#000;color:white;font-size:14px;border-radius:4px;overflow:hidden}.service-icon svg{width:20px;height:20px;display:block;flex:0 0 20px;overflow:visible}
 .track-status{color:#a6aabd;font-size:13px;line-height:1.5}
 
+
+.language-button{display:block;margin:10px auto 18px;padding:9px 14px;border:1px solid #414a61;border-radius:10px;background:#1b2232;color:#e8ebf5;font-size:13px}
+.language-overlay{position:fixed;inset:0;z-index:9999;background:rgba(8,10,16,.94);display:flex;align-items:center;justify-content:center;padding:24px}
+.language-card{width:min(100%,340px);padding:26px 20px;border:1px solid #39435c;border-radius:20px;background:#171c29;text-align:center;box-shadow:0 18px 55px rgba(0,0,0,.5)}
+.language-card h2{margin:0 0 8px;font-size:22px}.language-card p{color:#a6aabd;font-size:14px;margin:0 0 22px}
+.language-choice{display:block;width:100%;margin:10px 0;padding:14px;border:1px solid #414a61;border-radius:12px;background:#222b3d;color:#fff;font-size:16px;font-weight:700}
+.language-hidden{display:none!important}
 </style>
 </head>
 <body>
 <header>
  <div style="font-size:30px">🎵</div>
  <h1>MUSIC ROULETTE</h1>
- <div class="sub">Открой для себя новую музыку</div>
+ <div class="sub" id="appSubtitle">Открой для себя новую музыку</div>
 </header>
+<button class="language-button" id="languageSettings" type="button">⚙️ Язык: Русский</button>
+<div class="language-overlay" id="languageOverlay"><div class="language-card"><h2 id="languageTitle">Выбери язык</h2><p id="languagePrompt">Язык можно будет изменить в настройках</p><button class="language-choice" type="button" data-language="ru">🇷🇺 Русский</button><button class="language-choice" type="button" data-language="en">🇬🇧 English</button></div></div>
 
 <div class="wheel-wrap">
  <div class="picker-caption">ВЫБЕРИ СВОЁ ЗВУЧАНИЕ</div>
@@ -168,6 +177,40 @@ let history=[],favorites=[],used=[];
 const $=id=>document.getElementById(id);
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
+const LANGUAGE_KEY="music_roulette_language_v1";
+let appLanguage="ru";
+const translations={
+ en:{subtitle:"Discover new music",language:"⚙️ Language: English",languageTitle:"Choose your language",languagePrompt:"You can change it later in Settings",pickerCaption:"CHOOSE YOUR SOUND",pickerHint:"Scroll the list and discover a new genre",yourGenre:"YOUR MUSIC GENRE",spinHint:"Tap the button and spin the wheel",listen:"🎧 What to listen to",chooseGenre:"Choose a music genre first",spin:"🎲 SPIN THE ROULETTE",again:"↻ Spin again",favorite:"♡ Add to favorites",noRepeat:"Do not repeat drawn genres",history:"History",favorites:"Favorites",all:"All genres",byGenre:"By genre",listenByGenre:"🎧 Listen by genre",search:"Find a genre…",footer:"123 music genres · Music Roulette",noHistory:"No results yet. Spin the wheel!",noFavorites:"Your favorite genres will appear here.",listenBtn:"Listen",removeFavorite:"Remove from favorites",addFavorite:"Add to favorites",cloudConnecting:"Connecting Telegram history…",cloudConnected:"History and favorites connected to Telegram.",nothingFound:"Nothing found.",playlistMore:"The playlist is being prepared. 20 tracks will appear here.",notReady:"A playlist for this genre is being prepared.",spinWait:"Please wait: history is still loading…",spinning:"SPINNING…",allPassed:"All genres completed! Starting a new round."},
+ ru:{subtitle:"Открой для себя новую музыку",language:"⚙️ Язык: Русский",languageTitle:"Выбери язык",languagePrompt:"Язык можно будет изменить в настройках",pickerCaption:"ВЫБЕРИ СВОЁ ЗВУЧАНИЕ",pickerHint:"Прокрути список и открой новый жанр",yourGenre:"ТВОЙ МУЗЫКАЛЬНЫЙ ЖАНР",spinHint:"Нажми на кнопку и крути колесо",listen:"🎧 Что послушать",chooseGenre:"Сначала выбери музыкальный жанр",spin:tr("spin"),again:"↻ Ещё раз",favorite:"♡ В избранное",noRepeat:"Не повторять выпавшие жанры",history:"История",favorites:"Избранное",all:"Все жанры",byGenre:"По жанру",listenByGenre:"🎧 Слушать по жанру",search:"Найти жанр…",footer:"123 музыкальных направления · Music Roulette",noHistory:tr("noHistory"),noFavorites:tr("noFavorites"),listenBtn:tr("listenBtn"),removeFavorite:"Убрать из избранного",addFavorite:"Добавить в избранное",cloudConnecting:"Подключаем историю Telegram…",cloudConnected:"История и избранное подключены к Telegram.",nothingFound:tr("nothingFound"),playlistMore:tr("playlistMore"),notReady:tr("notReady"),spinWait:"Подожди: история ещё загружается…",spinning:tr("spinning"),allPassed:tr("allPassed")}
+};
+function tr(key){return translations[appLanguage]?.[key]||translations.ru[key]||key;}
+function applyLanguage(){
+ document.documentElement.lang=appLanguage;
+ $("appSubtitle").textContent=tr("subtitle");
+ $("languageSettings").textContent=tr("language");
+ $("languageTitle").textContent=tr("languageTitle");
+ $("languagePrompt").textContent=tr("languagePrompt");
+ document.querySelector(".picker-caption").textContent=tr("pickerCaption");
+ document.querySelector(".picker-hint").textContent=tr("pickerHint");
+ document.querySelector(".result .small").textContent=tr("yourGenre");
+ if(!$("result").textContent||$("result").textContent==="?") $("category").textContent=tr("spinHint");
+ document.querySelector(".recommendations h2").textContent=tr("listen");
+ if(!$("tracks").children.length) $("tracks").textContent=tr("chooseGenre");
+ $("spin").textContent=tr("spin");$("again").textContent=tr("again");
+ $("noRepeat").previousElementSibling.textContent=tr("noRepeat");
+ const tabLabels={history:"history",favorites:"favorites",all:"all",byGenre:"byGenre"};
+ document.querySelectorAll(".tab").forEach(b=>b.textContent=tr(tabLabels[b.dataset.tab]));
+ $("byGenre").querySelector("h3").textContent=tr("listenByGenre");
+ $("genreSearch").placeholder=tr("search");
+ document.querySelector("footer").textContent=tr("footer");
+ $("languageOverlay").classList.add("language-hidden");
+ try{localStorage.setItem(LANGUAGE_KEY,appLanguage);}catch(e){}
+}
+function chooseLanguage(lang){appLanguage=lang==="en"?"en":"ru";applyLanguage();render();renderGenreChoices();updateFavoriteButton();}
+$("languageSettings").addEventListener("click",()=>$("languageOverlay").classList.remove("language-hidden"));
+document.querySelectorAll("[data-language]").forEach(b=>b.addEventListener("click",()=>chooseLanguage(b.dataset.language)));
+try{const savedLanguage=localStorage.getItem(LANGUAGE_KEY);if(savedLanguage==="ru"||savedLanguage==="en")appLanguage=savedLanguage;else $("languageOverlay").classList.remove("language-hidden");}catch(e){$("languageOverlay").classList.remove("language-hidden");}
+
 
 const HISTORY_KEY="music_roulette_history_v2";
 const FAVORITES_KEY="music_roulette_favorites_v1";
@@ -255,7 +298,7 @@ function isFavorite(e){
 }
 function heartButton(e){
   const active=isFavorite(e),index=entries.indexOf(e);
-  return `<button type="button" class="heart-btn ${active?"active":""}" data-fav-toggle="${index}" onclick="window.musicRouletteFavorite(${index},event)" ontouchend="window.musicRouletteFavorite(${index},event)" aria-label="${active?"Убрать из избранного":"Добавить в избранное"}">${active?"♥":"♡"}</button>`;
+  return `<button type="button" class="heart-btn ${active?"active":""}" data-fav-toggle="${index}" onclick="window.musicRouletteFavorite(${index},event)" ontouchend="window.musicRouletteFavorite(${index},event)" aria-label="${active?tr("removeFavorite"):tr("addFavorite")}">${active?"♥":"♡"}</button>`;
 }
 window.musicRouletteFavorite=function(index,event){
   if(event){event.preventDefault();event.stopPropagation();}
@@ -411,7 +454,7 @@ function escapeTrack(value){
 }
 
 function spin(){
- if(!historyLoaded){setCloudStatus("Подожди: история ещё загружается…","#f0bd70");return;}
+ if(!historyLoaded){setCloudStatus(tr("spinWait"),"#f0bd70");return;}
  if(spinning)return;
  let available=entries.map((e,i)=>i);
  if($("noRepeat").checked){
@@ -470,7 +513,7 @@ document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
  btn.classList.add("active");
  ["history","favorites","all","byGenre"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab));
 });
-buildPicker();render();renderGenreChoices();
+buildPicker();render();renderGenreChoices();applyLanguage();
 loadCloudHistory();
 </script>
 </body>
