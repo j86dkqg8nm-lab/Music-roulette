@@ -177,6 +177,9 @@ function buildPicker(){
 }
 let history=[],favorites=[],used=[];
 const $=id=>document.getElementById(id);
+const NO_REPEAT_KEY="music_roulette_no_repeat_v1";
+try{$("noRepeat").checked=localStorage.getItem(NO_REPEAT_KEY)==="1";}catch(error){}
+$("noRepeat").addEventListener("change",()=>{try{localStorage.setItem(NO_REPEAT_KEY,$("noRepeat").checked?"1":"0");}catch(error){}});
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 const LANGUAGE_KEY="music_roulette_language_v1";
