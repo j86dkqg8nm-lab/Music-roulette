@@ -539,9 +539,7 @@ function spin(){
  const finishSpin=()=>{
   if(finished)return;
   finished=true;
-  clearTimeout(finishFallback);
   clearInterval(tick);
-  pickerTrack.removeEventListener("transitionend",onTransitionEnd);
   pickerPosition=2*n+target;
   pickerTrack.style.transition="none";
   pickerTrack.style.transform="translate3d(0,"+pickerOffset(pickerPosition)+"px,0)";
@@ -553,29 +551,27 @@ function spin(){
   $("spin").disabled=false;
   $("spin").textContent=tr("spin");
   last=entries[target];
-  history.unshift(last);history=history.slice(0,100);
+  history.unshift(last);
+  history=history.slice(0,100);
   if($("noRepeat").checked)used.push(target);
-  // Сразу фиксируем историю локально, затем отправляем её в Telegram CloudStorage.
-  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.map(e=>e.name)));}catch(error){console.warn("Local history save failed:",error);}
-  saveCloudHistory();
+  // Синхронно обновляем локальное хранилище и историю на экране.
+  const historyNames=history.map(e=>e.name);
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(historyNames));}catch(error){console.warn("Local history save failed:",error);}
+  try{
+   $("history").innerHTML=history.map((e,i)=>'<div class="item"><span>'+(history.length-i)+'. '+escapeTrack(displayName(e.name))+'<br><small style="color:#999">'+escapeTrack(displayName(e.category))+'</small></span><span style="display:flex;align-items:center;gap:6px"><button type="button" onclick="window.musicRouletteRecallGenre('+entries.indexOf(e)+')">'+tr("listenBtn")+'</button>'+heartButton(e)+'</span></div>').join("");
+  }catch(error){console.error("Immediate history display failed:",error);}
+  try{saveCloudHistory();}catch(error){console.warn("Cloud history queue failed:",error);}
   $("result").textContent=displayName(last.name);
   $("category").textContent=displayName(last.category);
-  updateFavoriteButton();
-  try{render();}catch(error){console.error("Main interface render error:",error);}
-  // Результат и рекомендации обновляем независимо от истории и остальных вкладок.
-  try{
-   $("result").textContent=displayName(last.name);
-   $("category").textContent=displayName(last.category);
-   showTracks(last);
-  }catch(error){console.error("Track recommendations render error:",error);}
-  setTimeout(()=>{if(last&&$("tracks")&&$("tracks").children.length<2)showTracks(last);},250);
-  if(tg&&tg.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+  try{updateFavoriteButton();}catch(error){}
+  try{showTracks(last);}catch(error){console.error("Track recommendations render error:",error);}
+  try{render();}catch(error){console.error("Other interface render error:",error);}
+  // Повторно выводим рекомендации после обновления остальных блоков.
+  try{showTracks(last);}catch(error){console.error("Track redraw error:",error);}
+  if(tg&&tg.HapticFeedback){try{tg.HapticFeedback.notificationOccurred("success");}catch(error){}}
  };
- const onTransitionEnd=event=>{
-  if(event.propertyName==="transform")finishSpin();
- };
- pickerTrack.addEventListener("transitionend",onTransitionEnd);
- const finishFallback=setTimeout(finishSpin,5400);
+ // Не полагаемся на transitionend: в Telegram WebView он иногда не приходит.
+ const finishFallback=setTimeout(finishSpin,5100);
 }
 $("spin").onclick=spin;
 $("share").onclick=()=>{
