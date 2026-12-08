@@ -164,6 +164,15 @@ const genreTerms={
 function escapeTrack(value){
  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+function showTrackFallback(box,term){
+ const fallback=[
+  {label:"Популярные треки",query:term+" best songs"},
+  {label:"Классика жанра",query:term+" greatest hits"},
+  {label:"Новые исполнители",query:term+" new music"}
+ ];
+ box.innerHTML='<div class="track-status" style="margin-bottom:10px">Подборка через музыкальный каталог недоступна. Вот варианты поиска:</div>'+
+  fallback.map(item=>'<div class="track"><div class="track-name">'+item.label+'</div><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(item.query)+'" target="_blank" rel="noopener noreferrer">▶ Искать на YouTube</a></div>').join("");
+}
 async function showTracks(genre){
  const box=$("tracks");
  if(!box||!genre)return;
@@ -188,7 +197,7 @@ async function showTracks(genre){
   const tracks=[...unique.values()];
   for(let i=tracks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tracks[i],tracks[j]]=[tracks[j],tracks[i]];}
   const selected=tracks.slice(0,3);
-  if(!selected.length){box.innerHTML='<div class="track-status">Не удалось найти композиции для этого жанра. Попробуй ещё раз.</div>';return;}
+  if(!selected.length){showTrackFallback(box,term);return;}
   box.innerHTML=selected.map(track=>{
    const name=escapeTrack(track.trackName||"Без названия");
    const artist=escapeTrack(track.artistName||"Неизвестный исполнитель");
@@ -197,13 +206,7 @@ async function showTracks(genre){
    return '<div class="track"><div class="track-name">'+name+'</div><div class="track-artist">'+artist+'</div><div class="track-country">Каталог: '+country+'</div><a href="https://www.youtube.com/results?search_query='+query+'" target="_blank" rel="noopener noreferrer">▶ Найти на YouTube</a></div>';
   }).join("");
  }catch(error){
-  const fallback=[
-   {label:"Популярные треки",query:term+" best songs"},
-   {label:"Классика жанра",query:term+" greatest hits"},
-   {label:"Новые исполнители",query:term+" new music"}
-  ];
-  box.innerHTML='<div class="track-status" style="margin-bottom:10px">Музыкальный каталог сейчас недоступен, но вот что можно послушать:</div>'+
-   fallback.map(item=>'<div class="track"><div class="track-name">'+item.label+'</div><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(item.query)+'" target="_blank" rel="noopener noreferrer">▶ Искать на YouTube</a></div>').join("");
+  showTrackFallback(box,term);
  }
 }
 
